@@ -1,0 +1,574 @@
+/* Shared structured layout rules — used by both React canvas and exported HTML */
+
+.pc-eyebrow {
+  font-family: var(--pc-font-mono);
+  font-size: 1.05cqw;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--pc-accent);
+  font-weight: 600;
+  margin: 0 0 1cqw;
+}
+
+.pc-heading {
+  font-family: var(--pc-font-display);
+  font-size: 4.8cqw;
+  line-height: 1.05;
+  font-weight: 700;
+  margin: 0 0 1.4cqw;
+  letter-spacing: -0.02em;
+}
+
+.pc-heading-sm {
+  font-family: var(--pc-font-display);
+  font-size: 3.1cqw;
+  line-height: 1.1;
+  font-weight: 700;
+  margin: 0 0 1.8cqw;
+}
+
+.pc-body {
+  font-size: 1.45cqw;
+  color: var(--pc-ink-muted);
+  margin: 0 0 2cqw;
+  max-width: 54ch;
+}
+
+.pc-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.1cqw;
+  align-items: center;
+}
+
+/* 1. Hero Split */
+.pc-layout-hero-split {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 4.5cqw;
+  align-items: center;
+  height: 100%;
+}
+
+.pc-hero-media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  max-height: 44cqw;
+  width: 100%;
+  border-radius: calc(var(--pc-radius) * 1.1);
+  overflow: hidden;
+  background: linear-gradient(145deg, var(--pc-surface-alt), var(--pc-accent));
+  border: var(--pc-border-width) solid var(--pc-border);
+  box-shadow: var(--pc-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pc-hero-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pc-media-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--pc-font-display);
+  font-size: 2cqw;
+  color: var(--pc-ink-muted);
+  background: linear-gradient(135deg, var(--pc-surface-alt), rgba(128, 128, 128, 0.08));
+}
+
+/* 2. Hero Centered */
+.pc-layout-hero-centered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.4cqw;
+  height: 100%;
+}
+
+.pc-layout-hero-centered .pc-heading {
+  font-size: 5.4cqw;
+  max-width: 18ch;
+}
+
+.pc-layout-hero-centered .pc-body {
+  max-width: 56ch;
+}
+
+.pc-layout-hero-centered .pc-cta-row {
+  justify-content: center;
+}
+
+.pc-hero-banner {
+  margin-top: 2cqw;
+  width: 72%;
+  aspect-ratio: 21 / 8;
+  border-radius: var(--pc-radius);
+  overflow: hidden;
+  border: var(--pc-border-width) solid var(--pc-border);
+  box-shadow: var(--pc-shadow);
+}
+
+.pc-hero-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 3. Letter Card */
+.pc-layout-letter-card {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+}
+
+.pc-letter-sheet {
+  width: min(76%, 780px);
+  max-height: 100%;
+  background: var(--pc-surface);
+  border: var(--pc-border-width) solid var(--pc-border);
+  border-radius: var(--pc-radius);
+  box-shadow: var(--pc-shadow);
+  padding: 3.8cqw 4.5cqw;
+  position: relative;
+}
+
+.pc-letter-date {
+  font-family: var(--pc-font-mono);
+  font-size: 1cqw;
+  color: var(--pc-ink-muted);
+  margin: 0 0 1.4cqw;
+}
+
+.pc-letter-salutation {
+  font-family: var(--pc-font-display);
+  font-size: 2.5cqw;
+  margin: 0 0 1.3cqw;
+}
+
+.pc-letter-body {
+  font-size: 1.35cqw;
+  line-height: 1.7;
+  color: var(--pc-ink);
+  margin-bottom: 1.8cqw;
+}
+
+.pc-letter-signature {
+  font-family: var(--pc-font-handwriting);
+  font-size: 2.6cqw;
+  color: var(--pc-accent);
+  margin: 0;
+}
+
+.pc-letter-seal {
+  position: absolute;
+  bottom: 2.2cqw;
+  right: 3cqw;
+  width: 4.2cqw;
+  height: 4.2cqw;
+  border-radius: 999px;
+  background: var(--pc-accent);
+  color: var(--pc-accent-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.9cqw;
+  box-shadow: var(--pc-shadow);
+}
+
+/* 4. Timeline */
+.pc-layout-timeline {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+}
+
+.pc-timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.3cqw;
+  border-left: 2px solid var(--pc-accent);
+  padding-left: 2.2cqw;
+  margin-left: 0.5cqw;
+}
+
+.pc-timeline-item {
+  position: relative;
+  background: var(--pc-surface);
+  border: var(--pc-border-width) solid var(--pc-border);
+  border-radius: var(--pc-radius);
+  padding: 1.3cqw 1.8cqw;
+  box-shadow: var(--pc-shadow);
+  display: grid;
+  grid-template-columns: 12cqw 1fr auto;
+  gap: 1.5cqw;
+  align-items: center;
+}
+
+.pc-timeline-item::before {
+  content: '';
+  position: absolute;
+  left: calc(-2.2cqw - 6px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--pc-accent);
+  border: 2px solid var(--pc-bg);
+}
+
+.pc-timeline-period {
+  font-family: var(--pc-font-mono);
+  font-size: 1.05cqw;
+  color: var(--pc-accent);
+  font-weight: 600;
+}
+
+.pc-timeline-title {
+  font-family: var(--pc-font-display);
+  font-size: 1.65cqw;
+  font-weight: 700;
+  margin: 0;
+}
+
+.pc-timeline-subtitle {
+  font-size: 1.15cqw;
+  color: var(--pc-ink-muted);
+  margin: 0.15cqw 0 0.35cqw;
+}
+
+.pc-timeline-summary {
+  font-size: 1.15cqw;
+  color: var(--pc-ink);
+  margin: 0;
+}
+
+/* 5. Grid Cards */
+.pc-layout-grid-cards {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+}
+
+.pc-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22cqw, 1fr));
+  gap: 1.8cqw;
+}
+
+.pc-card-item {
+  background: var(--pc-surface);
+  border: var(--pc-border-width) solid var(--pc-border);
+  border-radius: var(--pc-radius);
+  box-shadow: var(--pc-shadow);
+  padding: 1.8cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65cqw;
+  transition: transform 180ms ease;
+}
+
+.pc-card-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: calc(var(--pc-radius) * 0.6);
+  margin-bottom: 0.3cqw;
+}
+
+.pc-card-title {
+  font-family: var(--pc-font-display);
+  font-size: 1.75cqw;
+  margin: 0;
+}
+
+.pc-card-subtitle {
+  font-size: 1.05cqw;
+  color: var(--pc-accent);
+  font-weight: 600;
+  margin: 0;
+}
+
+.pc-card-desc {
+  font-size: 1.15cqw;
+  color: var(--pc-ink-muted);
+  margin: 0;
+  flex: 1;
+}
+
+.pc-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45cqw;
+}
+
+.pc-tag {
+  font-family: var(--pc-font-mono);
+  font-size: 0.85cqw;
+  padding: 0.25em 0.65em;
+  border-radius: 999px;
+  background: var(--pc-surface-alt);
+  color: var(--pc-ink);
+  border: var(--pc-border-width) solid var(--pc-border);
+}
+
+.pc-card-actions {
+  display: flex;
+  gap: 0.7cqw;
+  margin-top: 0.5cqw;
+}
+
+.pc-link-pill {
+  font-size: 1cqw;
+  padding: 0.45em 0.9em;
+  border-radius: 999px;
+  background: var(--pc-surface-alt);
+  border: var(--pc-border-width) solid var(--pc-border);
+  color: var(--pc-ink);
+  text-decoration: none;
+  cursor: pointer;
+  font-weight: 600;
+  font-family: var(--pc-font-body);
+}
+
+/* 6. Gallery */
+.pc-layout-gallery {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+}
+
+.pc-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.8cqw;
+}
+
+.pc-gallery-card {
+  margin: 0;
+  background: #ffffff;
+  color: #1f1c18;
+  padding: 1cqw 1cqw 2.4cqw;
+  border-radius: 4px;
+  border: var(--pc-border-width) solid var(--pc-border);
+  box-shadow: var(--pc-shadow);
+  transition: transform 200ms ease;
+}
+
+.pc-gallery-card:nth-child(odd) {
+  transform: rotate(-1.5deg);
+}
+
+.pc-gallery-card:nth-child(even) {
+  transform: rotate(1.5deg);
+}
+
+.pc-gallery-card:hover {
+  transform: rotate(0deg) translateY(-4px);
+}
+
+.pc-gallery-frame {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--pc-surface-alt);
+}
+
+.pc-gallery-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pc-gallery-caption {
+  font-family: var(--pc-font-handwriting);
+  font-size: 1.65cqw;
+  text-align: center;
+  margin-top: 0.7cqw;
+}
+
+/* 7. Quote Spotlight */
+.pc-layout-quote-spotlight {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  height: 100%;
+  padding: 0 6cqw;
+}
+
+.pc-quote-mark {
+  font-family: var(--pc-font-display);
+  font-size: 7cqw;
+  line-height: 0.5;
+  color: var(--pc-accent);
+  opacity: 0.7;
+  margin-bottom: 1.2cqw;
+}
+
+.pc-quote-text {
+  font-family: var(--pc-font-display);
+  font-size: 3.4cqw;
+  line-height: 1.22;
+  font-style: italic;
+  margin: 0 0 1.8cqw;
+  max-width: 24ch;
+}
+
+.pc-quote-attribution {
+  font-family: var(--pc-font-mono);
+  font-size: 1.15cqw;
+  color: var(--pc-accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.pc-quote-subtext {
+  font-size: 1.25cqw;
+  color: var(--pc-ink-muted);
+  margin: 0.7cqw 0 0;
+}
+
+/* 8. Blank Canvas */
+.pc-layout-blank {
+  width: 100%;
+  height: 100%;
+}
+
+/* Mobile readable stack (< 640px) */
+@media (max-width: 639px) {
+  .pc-eyebrow {
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+
+  .pc-heading {
+    font-size: 34px;
+    margin-bottom: 12px;
+  }
+
+  .pc-heading-sm {
+    font-size: 26px;
+    margin-bottom: 16px;
+  }
+
+  .pc-body,
+  .pc-letter-body,
+  .pc-timeline-summary,
+  .pc-card-desc {
+    font-size: 15px;
+    margin-bottom: 16px;
+  }
+
+  .pc-layout-hero-split {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .pc-hero-media {
+    max-height: 320px;
+  }
+
+  .pc-layout-hero-centered .pc-heading {
+    font-size: 36px;
+  }
+
+  .pc-hero-banner {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+
+  .pc-letter-sheet {
+    width: 100%;
+    padding: 24px 20px;
+  }
+
+  .pc-letter-date,
+  .pc-timeline-period,
+  .pc-card-subtitle,
+  .pc-quote-attribution {
+    font-size: 12px;
+  }
+
+  .pc-letter-salutation {
+    font-size: 24px;
+  }
+
+  .pc-letter-signature {
+    font-size: 26px;
+  }
+
+  .pc-letter-seal {
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+    bottom: 16px;
+    right: 16px;
+  }
+
+  .pc-timeline-item {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 16px;
+  }
+
+  .pc-timeline-title,
+  .pc-card-title {
+    font-size: 20px;
+  }
+
+  .pc-cards-grid,
+  .pc-gallery-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .pc-gallery-card,
+  .pc-gallery-card:nth-child(odd),
+  .pc-gallery-card:nth-child(even) {
+    transform: none;
+    padding: 10px 10px 18px;
+  }
+
+  .pc-gallery-caption {
+    font-size: 19px;
+  }
+
+  .pc-quote-mark {
+    font-size: 64px;
+  }
+
+  .pc-quote-text {
+    font-size: 26px;
+  }
+
+  .pc-quote-subtext {
+    font-size: 14px;
+  }
+
+  .pc-tag,
+  .pc-link-pill {
+    font-size: 12px;
+  }
+
+  .pc-cta-row {
+    gap: 10px;
+  }
+}

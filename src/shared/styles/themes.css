@@ -1,0 +1,121 @@
+[data-theme='warm-editorial'] {
+  --pc-bg: #fbf6ee;
+  --pc-surface: #ffffff;
+  --pc-surface-alt: #f3eadc;
+  --pc-ink: #231c16;
+  --pc-ink-muted: #66584b;
+  --pc-accent: #c2410c;
+  --pc-accent-ink: #ffffff;
+  --pc-border: rgba(35, 28, 22, 0.14);
+  --pc-border-width: 1px;
+  --pc-radius: 14px;
+  --pc-shadow: 0 14px 36px rgba(35, 28, 22, 0.08);
+  --pc-font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --pc-font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --pc-font-handwriting: 'Caveat', 'Segoe Script', cursive;
+  --pc-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --pc-paper-pattern: radial-gradient(rgba(35, 28, 22, 0.045) 1px, transparent 1px);
+  --pc-paper-size: 24px 24px;
+}
+
+[data-theme='midnight-keynote'] {
+  --pc-bg: #0b1120;
+  --pc-surface: rgba(255, 255, 255, 0.07);
+  --pc-surface-alt: rgba(56, 189, 248, 0.11);
+  --pc-ink: #f8fafc;
+  --pc-ink-muted: #94a3b8;
+  --pc-accent: #38bdf8;
+  --pc-accent-ink: #062133;
+  --pc-border: rgba(248, 250, 252, 0.14);
+  --pc-border-width: 1px;
+  --pc-radius: 16px;
+  --pc-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  --pc-font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --pc-font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --pc-font-handwriting: 'Caveat', 'Segoe Script', cursive;
+  --pc-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --pc-paper-pattern: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.12), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(129, 140, 248, 0.12), transparent 45%);
+  --pc-paper-size: 100% 100%;
+}
+
+[data-theme='soft-romantic'] {
+  --pc-bg: #fff5f7;
+  --pc-surface: #ffffff;
+  --pc-surface-alt: #fce7ef;
+  --pc-ink: #3b1d2a;
+  --pc-ink-muted: #845469;
+  --pc-accent: #db2777;
+  --pc-accent-ink: #ffffff;
+  --pc-border: rgba(219, 39, 119, 0.18);
+  --pc-border-width: 1px;
+  --pc-radius: 22px;
+  --pc-shadow: 0 18px 44px rgba(190, 24, 93, 0.11);
+  --pc-font-display: 'Cormorant Garamond', Georgia, serif;
+  --pc-font-body: 'Lora', Georgia, serif;
+  --pc-font-handwriting: 'Caveat', 'Segoe Script', cursive;
+  --pc-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  --pc-paper-pattern: radial-gradient(circle at 12% 18%, rgba(244, 114, 182, 0.14), transparent 36%),
+    radial-gradient(circle at 88% 82%, rgba(251, 207, 232, 0.45), transparent 42%);
+  --pc-paper-size: 100% 100%;
+}
+
+[data-theme='retro-scrapbook'] {
+  --pc-bg: #f3ebd9;
+  --pc-surface: #fffdf6;
+  --pc-surface-alt: #e7dbc2;
+  --pc-ink: #272017;
+  --pc-ink-muted: #6a5b46;
+  --pc-accent: #b91c1c;
+  --pc-accent-ink: #fffdf6;
+  --pc-border: rgba(39, 32, 23, 0.28);
+  --pc-border-width: 1.5px;
+  --pc-radius: 6px;
+  --pc-shadow: 6px 6px 0 rgba(39, 32, 23, 0.16);
+  --pc-font-display: 'Syne', 'Trebuchet MS', sans-serif;
+  --pc-font-body: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --pc-font-handwriting: 'Caveat', 'Segoe Script', cursive;
+  --pc-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --pc-paper-pattern: radial-gradient(rgba(39, 32, 23, 0.14) 1px, transparent 1px);
+  --pc-paper-size: 20px 20px;
+}
+
+[data-theme='swiss-minimal'] {
+  --pc-bg: #ffffff;
+  --pc-surface: #f7f7f8;
+  --pc-surface-alt: #eceef1;
+  --pc-ink: #0a0a0a;
+  --pc-ink-muted: #52525b;
+  --pc-accent: #1d4ed8;
+  --pc-accent-ink: #ffffff;
+  --pc-border: #d4d4d8;
+  --pc-border-width: 1px;
+  --pc-radius: 4px;
+  --pc-shadow: none;
+  --pc-font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  --pc-font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  --pc-font-handwriting: 'Caveat', 'Segoe Script', cursive;
+  --pc-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --pc-paper-pattern: none;
+  --pc-paper-size: auto;
+}
+
+[data-theme='neo-brutalist'] {
+  --pc-bg: #fef9c3;
+  --pc-surface: #ffffff;
+  --pc-surface-alt: #a7f3d0;
+  --pc-ink: #111111;
+  --pc-ink-muted: #333333;
+  --pc-accent: #7c3aed;
+  --pc-accent-ink: #ffffff;
+  --pc-border: #111111;
+  --pc-border-width: 2.5px;
+  --pc-radius: 10px;
+  --pc-shadow: 6px 6px 0 #111111;
+  --pc-font-display: 'Bricolage Grotesque', 'Arial Black', sans-serif;
+  --pc-font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --pc-font-handwriting: 'Caveat', 'Segoe Script', cursive;
+  --pc-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --pc-paper-pattern: radial-gradient(rgba(17, 17, 17, 0.1) 1.2px, transparent 1.2px);
+  --pc-paper-size: 26px 26px;
+}

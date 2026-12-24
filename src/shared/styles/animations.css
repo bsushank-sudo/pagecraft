@@ -1,0 +1,228 @@
+/* Entrance animations */
+@keyframes pc-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pc-blur {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+  }
+}
+
+@keyframes pc-spring {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pc-zoom {
+  from {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+[data-entrance]:not([data-entrance='none']) {
+  opacity: 0;
+}
+
+.is-visible [data-entrance='fade'] {
+  animation: pc-fade var(--pc-dur, 650ms) ease var(--pc-delay, 0ms) both;
+}
+
+.is-visible [data-entrance='rise'] {
+  animation: pc-rise var(--pc-dur, 650ms) cubic-bezier(0.22, 1, 0.36, 1) var(--pc-delay, 0ms) both;
+}
+
+.is-visible [data-entrance='blur'] {
+  animation: pc-blur var(--pc-dur, 700ms) cubic-bezier(0.22, 1, 0.36, 1) var(--pc-delay, 0ms) both;
+}
+
+.is-visible [data-entrance='spring'] {
+  animation: pc-spring var(--pc-dur, 700ms) cubic-bezier(0.34, 1.56, 0.64, 1) var(--pc-delay, 0ms) both;
+}
+
+.is-visible [data-entrance='zoom'] {
+  animation: pc-zoom var(--pc-dur, 650ms) cubic-bezier(0.22, 1, 0.36, 1) var(--pc-delay, 0ms) both;
+}
+
+.is-visible [data-entrance='typewriter'] {
+  animation: pc-fade 160ms ease both;
+}
+
+/* Deck transitions */
+.pc-page[data-mode='deck'][data-transition='fade'] .pc-section {
+  transition: opacity 420ms ease;
+}
+
+.pc-page[data-mode='deck'][data-transition='slide'] .pc-section {
+  transform: translateX(48px);
+  transition: opacity 420ms ease, transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pc-page[data-mode='deck'][data-transition='slide'] .pc-section.is-before {
+  transform: translateX(-48px);
+}
+
+.pc-page[data-mode='deck'][data-transition='slide'] .pc-section.is-active {
+  transform: translateX(0);
+}
+
+.pc-page[data-mode='deck'][data-transition='zoom'] .pc-section {
+  transform: scale(0.94);
+  transition: opacity 420ms ease, transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pc-page[data-mode='deck'][data-transition='zoom'] .pc-section.is-active {
+  transform: scale(1);
+}
+
+/* Hover effects on freeform elements */
+.pc-el-inner {
+  transition: transform 200ms ease, filter 200ms ease, box-shadow 200ms ease;
+}
+
+[data-hover='lift']:hover .pc-el-inner {
+  transform: translateY(-6px);
+}
+
+[data-hover='tilt']:hover .pc-el-inner {
+  transform: rotate(3deg) scale(1.03);
+}
+
+[data-hover='glow']:hover .pc-el-inner {
+  filter: drop-shadow(0 0 14px var(--pc-accent));
+}
+
+@keyframes pc-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-4deg);
+  }
+  75% {
+    transform: rotate(4deg);
+  }
+}
+
+[data-hover='wiggle']:hover .pc-el-inner {
+  animation: pc-wiggle 380ms ease;
+}
+
+/* Ambient atmosphere effects */
+@keyframes pc-float-down {
+  0% {
+    transform: translateY(-8vh) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.78;
+  }
+  88% {
+    opacity: 0.78;
+  }
+  100% {
+    transform: translateY(108vh) translateX(36px) rotate(260deg);
+    opacity: 0;
+  }
+}
+
+@keyframes pc-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.2);
+  }
+}
+
+.pc-particle {
+  position: absolute;
+  top: -40px;
+  animation-name: pc-float-down;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  user-select: none;
+}
+
+.pc-particle-sparkle {
+  top: auto;
+  animation-name: pc-twinkle;
+  animation-timing-function: ease-in-out;
+  color: var(--pc-accent);
+}
+
+.pc-ambient-grain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.08;
+  background-image: radial-gradient(rgba(128, 128, 128, 0.7) 0.7px, transparent 0.7px);
+  background-size: 4px 4px;
+}
+
+@keyframes pc-gradient-drift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.pc-ambient-gradient-drift {
+  background: linear-gradient(
+    120deg,
+    transparent,
+    rgba(245, 158, 11, 0.09),
+    rgba(236, 72, 153, 0.09),
+    rgba(56, 189, 248, 0.09),
+    transparent
+  );
+  background-size: 300% 300%;
+  animation: pc-gradient-drift 16s ease infinite;
+}
