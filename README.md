@@ -1,5 +1,9 @@
 # PageCraft
 
+[![Live on Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel&logoColor=white)](https://pagecraft-beige.vercel.app)
+
+**Live Site:** https://pagecraft-beige.vercel.app
+
 A zero-backend, client-side **personal webpage studio** — part Canva, part PowerPoint, part animated website builder. Create expressive digital resumes, love letters, mini portfolios, invites, or blank canvases, toggle between **Scroll Story** and **Interactive Slide Deck**, and export a lean, hardcoded static `.zip` ready to double-click locally or drop straight onto Vercel.
 
 ## Quick Start
