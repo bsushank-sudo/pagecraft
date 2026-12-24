@@ -9,6 +9,7 @@ interface ExportModalProps {
   assets: AssetMap;
   isExporting: boolean;
   onConfirmExport: (opts: { includeVercelJson: boolean; includeReadme: boolean }) => void;
+  onDownloadStandaloneHtml: () => void;
   onClose: () => void;
 }
 
@@ -23,6 +24,7 @@ export function ExportModal({
   assets,
   isExporting,
   onConfirmExport,
+  onDownloadStandaloneHtml,
   onClose,
 }: ExportModalProps) {
   const [includeVercelJson, setIncludeVercelJson] = useState(true);
@@ -40,10 +42,14 @@ export function ExportModal({
           </button>
         </div>
 
-        <p style={{ margin: '0 0 14px', color: '#9ca3af', fontSize: 13, lineHeight: 1.5 }}>
+        <p style={{ margin: '0 0 10px', color: '#9ca3af', fontSize: 13, lineHeight: 1.5 }}>
           Downloads a flat-root ZIP with hardcoded <code style={{ color: '#fbbf24' }}>index.html</code>,{' '}
           <code style={{ color: '#fbbf24' }}>styles.css</code>, <code style={{ color: '#fbbf24' }}>app.js</code>,{' '}
-          <code style={{ color: '#fbbf24' }}>assets/</code>, and <code style={{ color: '#fbbf24' }}>project.json</code> so you can double-click locally, upload to Vercel, or reopen here anytime.
+          <code style={{ color: '#fbbf24' }}>assets/</code>, and <code style={{ color: '#fbbf24' }}>project.json</code> so you can upload to Vercel or reopen here anytime.
+        </p>
+
+        <p style={{ margin: '0 0 14px', padding: '8px 10px', borderRadius: 7, background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.35)', color: '#fde68a', fontSize: 12, lineHeight: 1.45 }}>
+          <strong>Viewing locally:</strong> right-click the ZIP and choose <strong>Extract All</strong> before opening <code>index.html</code> — or use <strong>Single .html</strong> below to share/open one file with everything embedded.
         </p>
 
         <div
@@ -96,9 +102,17 @@ export function ExportModal({
           </label>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
           <button type="button" className="st-btn" onClick={onClose}>
             Cancel
+          </button>
+          <button
+            type="button"
+            className="st-btn"
+            disabled={isExporting}
+            onClick={onDownloadStandaloneHtml}
+          >
+            Single .html
           </button>
           <button
             type="button"

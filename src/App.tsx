@@ -11,7 +11,8 @@ import {
   processImageUpload,
   revokeAssetUrls,
 } from './assets/assetStore';
-import { buildExportZip } from './exporter/exportZip';
+import { buildExportZip, buildStandaloneHtml } from './exporter/exportZip';
+import { slugifyFilename } from './shared/escape';
 import { importProjectFile } from './importer/importProject';
 import { createInitialEditorState, editorReducer } from './editor/editorStore';
 import { useKeyboardShortcuts } from './editor/hooks/useKeyboardShortcuts';
@@ -268,6 +269,30 @@ export function App() {
     }
   }
 
+  async function handleDownloadStandaloneHtml() {
+    setIsExporting(true);
+    try {
+      const html = await buildStandaloneHtml(state.project, assets);
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const baseSlug = slugifyFilename(state.project.meta.title || 'pagecraft-site').replace(/\.[^.]+$/, '');
+      const filename = `${baseSlug || 'pagecraft-site'}.html`;
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setShowExport(false);
+      showToast(`Downloaded standalone ${filename}`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Standalone HTML export failed.', true);
+    } finally {
+      setIsExporting(false);
+    }
+  }
+
   return (
     <div className="pc-studio">
       <TopBar
@@ -470,6 +495,7 @@ export function App() {
           assets={assets}
           isExporting={isExporting}
           onConfirmExport={(opts) => void handleConfirmExport(opts)}
+          onDownloadStandaloneHtml={() => void handleDownloadStandaloneHtml()}
           onClose={() => setShowExport(false)}
         />
       )}

@@ -198,4 +198,34 @@ describe('ZIP exporter & round-trip importer', () => {
     expect(est.assetCount).toBe(0);
     expect(est.estimatedBytes).toBeGreaterThan(1000);
   });
+
+  it('builds a completely self-contained single-file HTML export with inline CSS, JS, and data-URL images', async () => {
+    const project = createTemplateProject('blank-canvas');
+    project.sections[0].elements.push({
+      id: 'img-single',
+      kind: 'image',
+      assetId: 'a1',
+      alt: 'Embedded',
+      fit: 'cover',
+      borderRadius: 4,
+      frameStyle: 'polaroid',
+      x: 10,
+      y: 20,
+      width: 180,
+      height: 180,
+      rotation: 0,
+      zIndex: 1,
+      opacity: 1,
+      parallaxSpeed: 0,
+      animation: { entrance: 'none', durationMs: 500, delayMs: 0, hoverEffect: 'none' },
+    });
+
+    const { buildStandaloneHtml } = await import('./exportZip');
+    const html = await buildStandaloneHtml(project, makeAssetMap());
+    expect(html).toContain('<style>');
+    expect(html).toContain('<script>');
+    expect(html).toContain('data:image/png;base64,');
+    expect(html).not.toContain('href="./styles.css"');
+    expect(html).not.toContain('src="./app.js"');
+  });
 });

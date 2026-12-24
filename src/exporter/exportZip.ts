@@ -47,7 +47,8 @@ function buildReadme(title: string): string {
 Built with **PageCraft** — a self-contained static webpage with zero backend or build step.
 
 ## View locally
-Double-click \`index.html\` in your browser.
+1. **Unzip / Extract All first** (don't open \`index.html\` directly from inside the \`.zip\`, or the browser won't find \`styles.css\`, \`app.js\`, or \`assets/\`).
+2. Double-click the extracted \`index.html\` in your browser.
 
 ## Deploy to Vercel
 Upload this folder (or push it to a GitHub repo and import it in Vercel) — no build command or framework preset needed.
@@ -127,6 +128,34 @@ export function buildPreviewSrcDoc(project: Project, assets: AssetMap): string {
     const record = assets.get(id);
     if (record) {
       assetUrlMap[id] = record.objectUrl;
+    }
+  }
+  return renderProjectHtml(project, {
+    assetUrlMap,
+    inlineStyles: composeSharedCss(),
+    inlineScript: generateRuntimeJs(),
+  });
+}
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ''));
+    reader.onerror = () => reject(reader.error ?? new Error('Failed to read image'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+export async function buildStandaloneHtml(
+  project: Project,
+  assets: AssetMap
+): Promise<string> {
+  const assetUrlMap: Record<string, string> = {};
+  const referencedIds = collectReferencedAssetIds(project);
+  for (const id of referencedIds) {
+    const record = assets.get(id);
+    if (record) {
+      assetUrlMap[id] = await blobToDataUrl(record.blob);
     }
   }
   return renderProjectHtml(project, {
