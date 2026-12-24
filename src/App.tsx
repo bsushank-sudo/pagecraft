@@ -96,6 +96,7 @@ export function App() {
   useKeyboardShortcuts({
     state,
     dispatch,
+    disabled: showPreview || showExport || showTemplates,
     onEscape: () => {
       if (showPreview) setShowPreview(false);
       else if (showExport) setShowExport(false);
@@ -349,6 +350,53 @@ export function App() {
                 elementId,
                 patch: { assetId },
               });
+            })
+          }
+          onReplaceStructuredImage={(missingId) =>
+            triggerImagePicker((newAssetId) => {
+              dispatch({
+                type: 'UPDATE_SECTION',
+                sectionId: activeSection.id,
+                updater: (sec) => {
+                  const l = sec.layout;
+                  if (l.type === 'hero-split' && l.slots.portraitAssetId === missingId) {
+                    return { ...sec, layout: { type: 'hero-split', slots: { ...l.slots, portraitAssetId: newAssetId } } };
+                  }
+                  if (l.type === 'hero-centered' && l.slots.imageAssetId === missingId) {
+                    return { ...sec, layout: { type: 'hero-centered', slots: { ...l.slots, imageAssetId: newAssetId } } };
+                  }
+                  if (l.type === 'grid-cards') {
+                    return {
+                      ...sec,
+                      layout: {
+                        type: 'grid-cards',
+                        slots: {
+                          ...l.slots,
+                          items: l.slots.items.map((item) =>
+                            item.imageAssetId === missingId ? { ...item, imageAssetId: newAssetId } : item
+                          ),
+                        },
+                      },
+                    };
+                  }
+                  if (l.type === 'gallery') {
+                    return {
+                      ...sec,
+                      layout: {
+                        type: 'gallery',
+                        slots: {
+                          ...l.slots,
+                          items: l.slots.items.map((item) =>
+                            item.imageAssetId === missingId ? { ...item, imageAssetId: newAssetId } : item
+                          ),
+                        },
+                      },
+                    };
+                  }
+                  return sec;
+                },
+              });
+              dispatch({ type: 'CLEAR_MISSING_ASSET', assetId: missingId });
             })
           }
         />

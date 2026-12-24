@@ -6,7 +6,7 @@ interface StructuredViewProps {
   section: Section;
   assets: AssetMap;
   onSelectSection: () => void;
-  onReplaceMissingImage?: (assetId: string, onUploaded: (newId: string) => void) => void;
+  onReplaceMissingImage?: (assetId: string) => void;
 }
 
 function ImageOrMissing({
@@ -14,11 +14,13 @@ function ImageOrMissing({
   alt,
   assets,
   fallbackLabel,
+  onReplace,
 }: {
   assetId?: string;
   alt: string;
   assets: AssetMap;
   fallbackLabel: string;
+  onReplace?: () => void;
 }) {
   const rec = assetId ? assets.get(assetId) : undefined;
   if (rec) {
@@ -26,10 +28,19 @@ function ImageOrMissing({
   }
   if (assetId) {
     return (
-      <div className="pc-missing-image">
+      <button
+        type="button"
+        className="pc-missing-image"
+        style={{ cursor: onReplace ? 'pointer' : 'default' }}
+        onClick={(e) => {
+          if (!onReplace) return;
+          e.stopPropagation();
+          onReplace();
+        }}
+      >
         <strong>Missing image</strong>
-        <span>Select section in inspector to replace</span>
-      </div>
+        <span>{onReplace ? 'Click to replace' : 'Replace in inspector'}</span>
+      </button>
     );
   }
   return <div className="pc-media-placeholder">{fallbackLabel}</div>;
@@ -39,6 +50,7 @@ export function StructuredView({
   section,
   assets,
   onSelectSection,
+  onReplaceMissingImage,
 }: StructuredViewProps) {
   const { layout } = section;
 
@@ -75,6 +87,11 @@ export function StructuredView({
               alt={layout.slots.portraitAlt || layout.slots.heading}
               assets={assets}
               fallbackLabel="Portrait"
+              onReplace={
+                layout.slots.portraitAssetId && onReplaceMissingImage
+                  ? () => onReplaceMissingImage(layout.slots.portraitAssetId!)
+                  : undefined
+              }
             />
           </div>
         </div>
@@ -93,11 +110,18 @@ export function StructuredView({
               <span className="pc-btn pc-btn-solid">{layout.slots.ctaLabel}</span>
             </div>
           )}
-          {layout.slots.imageAssetId && assets.has(layout.slots.imageAssetId) && (
+          {layout.slots.imageAssetId && (
             <div className="pc-hero-banner">
-              <img
-                src={assets.get(layout.slots.imageAssetId)!.objectUrl}
+              <ImageOrMissing
+                assetId={layout.slots.imageAssetId}
                 alt={layout.slots.imageAlt || layout.slots.heading}
+                assets={assets}
+                fallbackLabel="Banner"
+                onReplace={
+                  onReplaceMissingImage
+                    ? () => onReplaceMissingImage(layout.slots.imageAssetId!)
+                    : undefined
+                }
               />
             </div>
           )}
@@ -165,12 +189,28 @@ export function StructuredView({
                 data-entrance="rise"
                 style={{ ['--pc-delay' as string]: `${idx * 90}ms` }}
               >
-                {item.imageAssetId && assets.has(item.imageAssetId) && (
-                  <img
-                    className="pc-card-thumb"
-                    src={assets.get(item.imageAssetId)!.objectUrl}
-                    alt={item.title}
-                  />
+                {item.imageAssetId && (
+                  assets.has(item.imageAssetId) ? (
+                    <img
+                      className="pc-card-thumb"
+                      src={assets.get(item.imageAssetId)!.objectUrl}
+                      alt={item.title}
+                    />
+                  ) : (
+                    <div className="pc-card-thumb">
+                      <ImageOrMissing
+                        assetId={item.imageAssetId}
+                        alt={item.title}
+                        assets={assets}
+                        fallbackLabel="Image"
+                        onReplace={
+                          onReplaceMissingImage
+                            ? () => onReplaceMissingImage(item.imageAssetId!)
+                            : undefined
+                        }
+                      />
+                    </div>
+                  )
                 )}
                 <h3 className="pc-card-title">{item.title}</h3>
                 <p className="pc-card-subtitle">{item.subtitle}</p>
@@ -219,6 +259,11 @@ export function StructuredView({
                     alt={item.alt || item.caption}
                     assets={assets}
                     fallbackLabel="Photo"
+                    onReplace={
+                      item.imageAssetId && onReplaceMissingImage
+                        ? () => onReplaceMissingImage(item.imageAssetId!)
+                        : undefined
+                    }
                   />
                 </div>
                 <figcaption className="pc-gallery-caption">{item.caption}</figcaption>

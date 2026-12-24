@@ -208,7 +208,12 @@ export async function processImageUpload(
     }
     ctx.drawImage(img, 0, 0, dims.width, dims.height);
 
-    const outType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+    const outType =
+      file.type === 'image/png'
+        ? 'image/png'
+        : file.type === 'image/webp'
+          ? 'image/webp'
+          : 'image/jpeg';
     const resizedBlob = await canvasToBlob(canvas, outType, COMPRESS_QUALITY);
     const finalBlob = resizedBlob ?? file;
     const objectUrl = URL.createObjectURL(finalBlob);

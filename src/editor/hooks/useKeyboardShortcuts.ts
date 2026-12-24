@@ -4,6 +4,7 @@ import { EditorAction, EditorState } from '../editorStore';
 interface UseKeyboardShortcutsOptions {
   state: EditorState;
   dispatch: (action: EditorAction) => void;
+  disabled?: boolean;
   onEscape?: () => void;
 }
 
@@ -21,6 +22,7 @@ function isEditableTarget(target: EventTarget | null): boolean {
 export function useKeyboardShortcuts({
   state,
   dispatch,
+  disabled = false,
   onEscape,
 }: UseKeyboardShortcutsOptions) {
   useEffect(() => {
@@ -33,6 +35,8 @@ export function useKeyboardShortcuts({
         }
         return;
       }
+
+      if (disabled) return;
 
       const mod = e.ctrlKey || e.metaKey;
       if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) {
@@ -81,5 +85,5 @@ export function useKeyboardShortcuts({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [state, dispatch, onEscape]);
+  }, [state, dispatch, disabled, onEscape]);
 }

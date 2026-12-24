@@ -534,6 +534,15 @@
     font-size: 20px;
   }
 
+  .pc-timeline-subtitle {
+    font-size: 13px;
+  }
+
+  .pc-card-item {
+    padding: 18px;
+    gap: 10px;
+  }
+
   .pc-cards-grid,
   .pc-gallery-grid {
     grid-template-columns: 1fr;

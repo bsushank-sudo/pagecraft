@@ -323,29 +323,73 @@ const VALID_THEME_IDS = new Set<ThemeId>([
   'neo-brutalist',
 ]);
 
-const VALID_ELEMENT_KINDS = new Set([
-  'text',
-  'image',
-  'note',
-  'shape',
-  'sticker',
-  'button',
+const VALID_STAGE_HEIGHTS = new Set<StageHeight>(['standard', 'tall']);
+const VALID_DECK_TRANSITIONS = new Set<DeckTransition>(['slide', 'fade', 'zoom']);
+const VALID_AMBIENT_EFFECTS = new Set<AmbientEffect>([
+  'none',
+  'sparkles',
+  'petals',
+  'hearts',
+  'gradient-drift',
+  'grain',
 ]);
+const VALID_FRAME_STYLES = new Set(['none', 'polaroid', 'shadow', 'border']);
+const VALID_FITS = new Set(['cover', 'contain']);
+const VALID_TAPE_STYLES = new Set(['none', 'top', 'corners']);
+const VALID_FONT_WEIGHTS = new Set([400, 500, 600, 700, 800]);
+const VALID_ACTION_TYPES = new Set(['link', 'copy', 'modal', 'goto-section']);
+const VALID_ELEMENT_KINDS = new Set(['text', 'image', 'note', 'shape', 'sticker', 'button']);
+const VALID_ENTRANCES = new Set([
+  'none',
+  'fade',
+  'rise',
+  'blur',
+  'typewriter',
+  'spring',
+  'zoom',
+]);
+const VALID_HOVERS = new Set(['none', 'lift', 'tilt', 'glow', 'wiggle']);
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+}
+
+function isValidAction(action: unknown): boolean {
+  return (
+    isPlainObject(action) &&
+    typeof action.type === 'string' &&
+    VALID_ACTION_TYPES.has(action.type) &&
+    typeof action.value === 'string'
+  );
+}
+
+function isValidAnimation(anim: unknown): boolean {
+  return (
+    isPlainObject(anim) &&
+    typeof anim.entrance === 'string' &&
+    VALID_ENTRANCES.has(anim.entrance) &&
+    typeof anim.hoverEffect === 'string' &&
+    VALID_HOVERS.has(anim.hoverEffect) &&
+    typeof anim.durationMs === 'number' &&
+    Number.isFinite(anim.durationMs) &&
+    typeof anim.delayMs === 'number' &&
+    Number.isFinite(anim.delayMs)
+  );
+}
 
 export function validateProject(value: unknown): ProjectValidationResult {
-  if (!value || typeof value !== 'object') {
+  if (!isPlainObject(value)) {
     return { ok: false, error: 'Project file must be a JSON object.' };
   }
 
-  const candidate = value as Record<string, unknown>;
-  if (candidate.version !== '1.0') {
+  if (value.version !== '1.0') {
     return { ok: false, error: 'Unsupported or missing project version (expected "1.0").' };
   }
 
-  if (!candidate.meta || typeof candidate.meta !== 'object') {
+  if (!isPlainObject(value.meta)) {
     return { ok: false, error: 'Missing project metadata.' };
   }
-  const meta = candidate.meta as Record<string, unknown>;
+  const meta = value.meta;
   if (typeof meta.title !== 'string') {
     return { ok: false, error: 'Project title must be text.' };
   }
@@ -355,39 +399,122 @@ export function validateProject(value: unknown): ProjectValidationResult {
   if (meta.playbackMode !== 'scroll' && meta.playbackMode !== 'deck') {
     return { ok: false, error: 'Playback mode must be "scroll" or "deck".' };
   }
+  if (
+    meta.deckTransition !== undefined &&
+    (typeof meta.deckTransition !== 'string' ||
+      !VALID_DECK_TRANSITIONS.has(meta.deckTransition as DeckTransition))
+  ) {
+    return { ok: false, error: 'Invalid deck transition value.' };
+  }
+  if (
+    meta.ambientEffect !== undefined &&
+    (typeof meta.ambientEffect !== 'string' ||
+      !VALID_AMBIENT_EFFECTS.has(meta.ambientEffect as AmbientEffect))
+  ) {
+    return { ok: false, error: 'Invalid ambient effect value.' };
+  }
 
-  if (!Array.isArray(candidate.sections) || candidate.sections.length === 0) {
+  if (!isPlainObject(value.introReveal)) {
+    return { ok: false, error: 'Missing or invalid introReveal configuration.' };
+  }
+  const reveal = value.introReveal;
+  if (
+    typeof reveal.enabled !== 'boolean' ||
+    (reveal.style !== 'envelope' && reveal.style !== 'curtain') ||
+    typeof reveal.headline !== 'string' ||
+    typeof reveal.buttonLabel !== 'string'
+  ) {
+    return { ok: false, error: 'Invalid introReveal fields.' };
+  }
+
+  if (value.assetManifest !== undefined) {
+    if (!isPlainObject(value.assetManifest)) {
+      return { ok: false, error: 'assetManifest must be an object mapping asset IDs to paths.' };
+    }
+    for (const [k, v] of Object.entries(value.assetManifest)) {
+      if (typeof k !== 'string' || typeof v !== 'string') {
+        return { ok: false, error: 'assetManifest entries must be string paths.' };
+      }
+    }
+  }
+
+  if (!Array.isArray(value.sections) || value.sections.length === 0) {
     return { ok: false, error: 'Project must contain at least one section.' };
   }
 
-  for (const rawSection of candidate.sections) {
-    if (!rawSection || typeof rawSection !== 'object') {
+  for (const rawSection of value.sections) {
+    if (!isPlainObject(rawSection)) {
       return { ok: false, error: 'Each section must be an object.' };
     }
-    const sec = rawSection as Record<string, unknown>;
-    if (typeof sec.id !== 'string' || !sec.id) {
+    if (typeof rawSection.id !== 'string' || !rawSection.id) {
       return { ok: false, error: 'Each section must have a string id.' };
     }
-    if (!sec.layout || typeof sec.layout !== 'object') {
-      return { ok: false, error: `Section "${sec.id}" is missing a layout.` };
+    if (
+      typeof rawSection.stageHeight !== 'string' ||
+      !VALID_STAGE_HEIGHTS.has(rawSection.stageHeight as StageHeight)
+    ) {
+      return { ok: false, error: `Section "${rawSection.id}" has an invalid stageHeight.` };
     }
-    const layout = sec.layout as Record<string, unknown>;
+    if (!isPlainObject(rawSection.layout)) {
+      return { ok: false, error: `Section "${rawSection.id}" is missing a layout.` };
+    }
+    const layout = rawSection.layout;
     if (typeof layout.type !== 'string' || !VALID_LAYOUT_TYPES.has(layout.type as LayoutType)) {
-      return { ok: false, error: `Section "${sec.id}" has an unknown layout type.` };
+      return { ok: false, error: `Section "${rawSection.id}" has an unknown layout type.` };
     }
-    if (!Array.isArray(sec.elements)) {
-      return { ok: false, error: `Section "${sec.id}" elements must be an array.` };
+    if (!isPlainObject(layout.slots)) {
+      return { ok: false, error: `Section "${rawSection.id}" layout slots must be an object.` };
     }
-    for (const rawEl of sec.elements) {
-      if (!rawEl || typeof rawEl !== 'object') {
-        return { ok: false, error: `Invalid element inside section "${sec.id}".` };
+
+    if (layout.type === 'timeline' || layout.type === 'grid-cards' || layout.type === 'gallery') {
+      if (!Array.isArray(layout.slots.items)) {
+        return { ok: false, error: `Section "${rawSection.id}" items must be an array.` };
       }
-      const el = rawEl as Record<string, unknown>;
-      if (typeof el.id !== 'string' || typeof el.kind !== 'string' || !VALID_ELEMENT_KINDS.has(el.kind)) {
-        return { ok: false, error: `Unknown element kind inside section "${sec.id}".` };
+      if (layout.type === 'grid-cards') {
+        for (const item of layout.slots.items) {
+          if (!isPlainObject(item) || !Array.isArray(item.tags)) {
+            return { ok: false, error: `Card item in "${rawSection.id}" is missing tags array.` };
+          }
+        }
+      }
+    }
+
+    if (!Array.isArray(rawSection.elements)) {
+      return { ok: false, error: `Section "${rawSection.id}" elements must be an array.` };
+    }
+    for (const rawEl of rawSection.elements) {
+      if (!isPlainObject(rawEl)) {
+        return { ok: false, error: `Invalid element inside section "${rawSection.id}".` };
+      }
+      if (
+        typeof rawEl.id !== 'string' ||
+        typeof rawEl.kind !== 'string' ||
+        !VALID_ELEMENT_KINDS.has(rawEl.kind)
+      ) {
+        return { ok: false, error: `Unknown element kind inside section "${rawSection.id}".` };
+      }
+      if (!isValidAnimation(rawEl.animation)) {
+        return { ok: false, error: `Element "${rawEl.id}" has invalid animation settings.` };
+      }
+      if (rawEl.kind === 'image') {
+        if (!VALID_FRAME_STYLES.has(String(rawEl.frameStyle)) || !VALID_FITS.has(String(rawEl.fit))) {
+          return { ok: false, error: `Image element "${rawEl.id}" has invalid frameStyle or fit.` };
+        }
+      } else if (rawEl.kind === 'note') {
+        if (!VALID_TAPE_STYLES.has(String(rawEl.tapeStyle))) {
+          return { ok: false, error: `Note element "${rawEl.id}" has invalid tapeStyle.` };
+        }
+      } else if (rawEl.kind === 'text') {
+        if (!VALID_FONT_WEIGHTS.has(Number(rawEl.fontWeight))) {
+          return { ok: false, error: `Text element "${rawEl.id}" has invalid fontWeight.` };
+        }
+      } else if (rawEl.kind === 'button') {
+        if (!isValidAction(rawEl.action)) {
+          return { ok: false, error: `Button element "${rawEl.id}" has invalid action.` };
+        }
       }
     }
   }
 
-  return { ok: true, project: value as Project };
+  return { ok: true, project: value as unknown as Project };
 }

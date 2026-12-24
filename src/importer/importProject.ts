@@ -37,6 +37,9 @@ function makeObjectUrl(blob: Blob): string {
   return '';
 }
 
+const MAX_ASSET_BYTES = 25 * 1024 * 1024;
+const SAFE_ASSET_PATH_RE = /^\.?\/?assets\/[^/\\]+$/;
+
 function findMissingAssetIds(project: Project, assets: AssetMap): string[] {
   const referenced = collectReferencedAssetIds(project);
   const missing: string[] = [];
@@ -135,11 +138,14 @@ export async function importProjectFile(
   const manifest = validation.project.assetManifest ?? {};
 
   for (const [assetId, relPath] of Object.entries(manifest)) {
+    if (typeof relPath !== 'string' || !SAFE_ASSET_PATH_RE.test(relPath)) continue;
     const cleanPath = relPath.replace(/^\.?\//, '');
+    const mimeType = guessMimeFromPath(cleanPath);
+    if (mimeType === 'application/octet-stream') continue;
     const entry = zip.file(cleanPath);
     if (!entry) continue;
     const rawBlob = await entry.async('blob');
-    const mimeType = guessMimeFromPath(cleanPath);
+    if (rawBlob.size > MAX_ASSET_BYTES) continue;
     const typedBlob = new Blob([rawBlob], { type: mimeType });
     const nameOnly = cleanPath.split('/').pop() || `${assetId}`;
     assets.set(assetId, {

@@ -8,6 +8,7 @@ import {
   stageHeightPx,
 } from '../../shared/schema';
 import { resolveThemeOverrideVars } from '../../shared/themes';
+import { sanitizeHexColor } from '../../shared/escape';
 import { AssetMap } from '../../assets/assetStore';
 import { EditorAction, Selection } from '../editorStore';
 import { StructuredView } from './StructuredView';
@@ -25,6 +26,7 @@ interface CanvasStageProps {
   onReplayMotion: () => void;
   onDropImageFile: (file: File) => void;
   onReplaceElementImage: (elementId: string) => void;
+  onReplaceStructuredImage: (assetId: string) => void;
 }
 
 export function CanvasStage({
@@ -37,8 +39,10 @@ export function CanvasStage({
   onReplayMotion,
   onDropImageFile,
   onReplaceElementImage,
+  onReplaceStructuredImage,
 }: CanvasStageProps) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const preInlineProjectRef = useRef<Project | null>(null);
   const [editingElId, setEditingElId] = useState<string | null>(null);
   const [snapV, setSnapV] = useState<number | null>(null);
   const [snapH, setSnapH] = useState<number | null>(null);
@@ -54,7 +58,10 @@ export function CanvasStage({
 
   function startDrag(el: FreeformElement, e: React.PointerEvent) {
     if (editingElId === el.id) return;
+    e.preventDefault();
     e.stopPropagation();
+    const preSnapshot = structuredClone(project);
+    let moved = false;
     dispatch({
       type: 'SELECT',
       selection: { kind: 'element', sectionId: section.id, elementId: el.id },
@@ -97,6 +104,7 @@ export function CanvasStage({
         hLine = 100;
       }
 
+      moved = true;
       setSnapV(vLine);
       setSnapH(hLine);
       dispatch({
@@ -111,12 +119,15 @@ export function CanvasStage({
     function onUp() {
       setSnapV(null);
       setSnapH(null);
+      if (moved) dispatch({ type: 'COMMIT_HISTORY', snapshot: preSnapshot });
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
     }
 
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
   }
 
   function startResize(
@@ -124,14 +135,23 @@ export function CanvasStage({
     corner: 'nw' | 'ne' | 'sw' | 'se',
     e: React.PointerEvent
   ) {
+    e.preventDefault();
+    const preSnapshot = structuredClone(project);
+    let moved = false;
     const startX = e.clientX;
     const startY = e.clientY;
     const orig = { x: el.x, y: el.y, w: el.width, h: el.height };
+    const rad = (-(el.rotation || 0) * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
     const scale = getScale();
 
     function onMove(ev: PointerEvent) {
-      const dx = (ev.clientX - startX) / scale;
-      const dy = (ev.clientY - startY) / scale;
+      const rawDx = (ev.clientX - startX) / scale;
+      const rawDy = (ev.clientY - startY) / scale;
+      // Rotate pointer delta into element-local axes so rotated resize handles track naturally.
+      const dx = rawDx * cos - rawDy * sin;
+      const dy = rawDx * sin + rawDy * cos;
       let { x, y, w, h } = orig;
 
       if (corner.includes('e')) w = Math.max(36, orig.w + dx);
@@ -147,6 +167,7 @@ export function CanvasStage({
         h = nextH;
       }
 
+      moved = true;
       dispatch({
         type: 'UPDATE_ELEMENT',
         sectionId: section.id,
@@ -157,21 +178,28 @@ export function CanvasStage({
     }
 
     function onUp() {
+      if (moved) dispatch({ type: 'COMMIT_HISTORY', snapshot: preSnapshot });
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
     }
 
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
   }
 
-  function startRotate(el: FreeformElement, _e: React.PointerEvent) {
+  function startRotate(el: FreeformElement, e: React.PointerEvent) {
+    e.preventDefault();
+    const preSnapshot = structuredClone(project);
+    let moved = false;
     const rect = stageRef.current?.getBoundingClientRect();
     if (!rect) return;
     const cx = rect.left + ((el.x + el.width / 2) / STAGE_WIDTH) * rect.width;
     const cy = rect.top + ((el.y + el.height / 2) / stageH) * rect.height;
 
     function onMove(ev: PointerEvent) {
+      moved = true;
       const angle = (Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180) / Math.PI + 90;
       dispatch({
         type: 'UPDATE_ELEMENT',
@@ -183,12 +211,15 @@ export function CanvasStage({
     }
 
     function onUp() {
+      if (moved) dispatch({ type: 'COMMIT_HISTORY', snapshot: preSnapshot });
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
     }
 
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
   }
 
   return (
@@ -228,7 +259,11 @@ export function CanvasStage({
           ref={stageRef}
           className="pc-stage is-visible"
           data-stage-height={section.stageHeight}
-          style={section.backgroundOverride ? { background: section.backgroundOverride } : undefined}
+          style={
+            sanitizeHexColor(section.backgroundOverride)
+              ? { background: sanitizeHexColor(section.backgroundOverride)! }
+              : undefined
+          }
         >
           <StructuredView
             section={section}
@@ -237,6 +272,7 @@ export function CanvasStage({
               setEditingElId(null);
               dispatch({ type: 'SELECT', selection: { kind: 'section', sectionId: section.id } });
             }}
+            onReplaceMissingImage={onReplaceStructuredImage}
           />
 
           <div className="pc-freeform-layer">
@@ -257,6 +293,7 @@ export function CanvasStage({
                   onSelect={(e) => startDrag(el, e)}
                   onDoubleClick={() => {
                     if (el.kind === 'text' || el.kind === 'note' || el.kind === 'button') {
+                      preInlineProjectRef.current = structuredClone(project);
                       setEditingElId(el.id);
                     }
                   }}
@@ -281,7 +318,13 @@ export function CanvasStage({
                       });
                     }
                   }}
-                  onEndInlineEdit={() => setEditingElId(null)}
+                  onEndInlineEdit={() => {
+                    if (preInlineProjectRef.current) {
+                      dispatch({ type: 'COMMIT_HISTORY', snapshot: preInlineProjectRef.current });
+                      preInlineProjectRef.current = null;
+                    }
+                    setEditingElId(null);
+                  }}
                   onReplaceImage={() => onReplaceElementImage(el.id)}
                 />
               ))}

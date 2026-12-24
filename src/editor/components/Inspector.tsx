@@ -650,14 +650,16 @@ export function Inspector({
                   aria-label="Button Action"
                   className="st-select"
                   value={selectedElement.action.type}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const nextType = e.target.value as ButtonAction['type'];
                     updateEl({
                       action: {
                         ...selectedElement.action,
-                        type: e.target.value as ButtonAction['type'],
+                        type: nextType,
+                        value: nextType === 'modal' ? '' : selectedElement.action.value,
                       },
-                    })
-                  }
+                    });
+                  }}
                 >
                   <option value="link">Open URL</option>
                   <option value="copy">Copy Text</option>
@@ -980,6 +982,46 @@ export function Inspector({
                 )
               }
             />
+            <div className="st-row">
+              <label className="st-field">
+                <span className="st-field-label">Primary Button Label</span>
+                <input
+                  className="st-input"
+                  value={activeSection.layout.slots.ctaLabel}
+                  onChange={(e) =>
+                    updateSection((sec) =>
+                      sec.layout.type === 'hero-split'
+                        ? { ...sec, layout: { type: 'hero-split', slots: { ...sec.layout.slots, ctaLabel: e.target.value } } }
+                        : sec
+                    )
+                  }
+                />
+              </label>
+              <label className="st-field">
+                <span className="st-field-label">Button Target</span>
+                <input
+                  className="st-input"
+                  placeholder="URL or email"
+                  value={activeSection.layout.slots.ctaAction.value}
+                  onChange={(e) =>
+                    updateSection((sec) =>
+                      sec.layout.type === 'hero-split'
+                        ? {
+                            ...sec,
+                            layout: {
+                              type: 'hero-split',
+                              slots: {
+                                ...sec.layout.slots,
+                                ctaAction: { ...sec.layout.slots.ctaAction, value: e.target.value },
+                              },
+                            },
+                          }
+                        : sec
+                    )
+                  }
+                />
+              </label>
+            </div>
             <button
               type="button"
               className="st-btn"
@@ -1040,6 +1082,62 @@ export function Inspector({
                 )
               }
             />
+            <div className="st-row">
+              <label className="st-field">
+                <span className="st-field-label">Button Label</span>
+                <input
+                  className="st-input"
+                  value={activeSection.layout.slots.ctaLabel}
+                  onChange={(e) =>
+                    updateSection((sec) =>
+                      sec.layout.type === 'hero-centered'
+                        ? { ...sec, layout: { type: 'hero-centered', slots: { ...sec.layout.slots, ctaLabel: e.target.value } } }
+                        : sec
+                    )
+                  }
+                />
+              </label>
+              <label className="st-field">
+                <span className="st-field-label">Button Target</span>
+                <input
+                  className="st-input"
+                  placeholder="URL or email"
+                  value={activeSection.layout.slots.ctaAction.value}
+                  onChange={(e) =>
+                    updateSection((sec) =>
+                      sec.layout.type === 'hero-centered'
+                        ? {
+                            ...sec,
+                            layout: {
+                              type: 'hero-centered',
+                              slots: {
+                                ...sec.layout.slots,
+                                ctaAction: { ...sec.layout.slots.ctaAction, value: e.target.value },
+                              },
+                            },
+                          }
+                        : sec
+                    )
+                  }
+                />
+              </label>
+            </div>
+            <button
+              type="button"
+              className="st-btn"
+              onClick={() =>
+                onPickImage((assetId) =>
+                  updateSection((sec) =>
+                    sec.layout.type === 'hero-centered'
+                      ? { ...sec, layout: { type: 'hero-centered', slots: { ...sec.layout.slots, imageAssetId: assetId } } }
+                      : sec
+                  )
+                )
+              }
+            >
+              <ImagePlus size={14} />{' '}
+              {activeSection.layout.slots.imageAssetId ? 'Replace Banner' : 'Add Banner Image'}
+            </button>
           </>
         )}
 
@@ -1248,6 +1346,54 @@ export function Inspector({
                     )
                   }
                 />
+                <textarea
+                  className="st-textarea"
+                  rows={2}
+                  placeholder="Summary"
+                  value={item.summary}
+                  onChange={(e) =>
+                    updateSection((sec) =>
+                      sec.layout.type === 'timeline'
+                        ? {
+                            ...sec,
+                            layout: {
+                              type: 'timeline',
+                              slots: {
+                                ...sec.layout.slots,
+                                items: sec.layout.slots.items.map((i) =>
+                                  i.id === item.id ? { ...i, summary: e.target.value } : i
+                                ),
+                              },
+                            },
+                          }
+                        : sec
+                    )
+                  }
+                />
+                <textarea
+                  className="st-textarea"
+                  rows={2}
+                  placeholder="Expandable detail popup (Markdown supported)"
+                  value={item.detail ?? ''}
+                  onChange={(e) =>
+                    updateSection((sec) =>
+                      sec.layout.type === 'timeline'
+                        ? {
+                            ...sec,
+                            layout: {
+                              type: 'timeline',
+                              slots: {
+                                ...sec.layout.slots,
+                                items: sec.layout.slots.items.map((i) =>
+                                  i.id === item.id ? { ...i, detail: e.target.value } : i
+                                ),
+                              },
+                            },
+                          }
+                        : sec
+                    )
+                  }
+                />
               </div>
             ))}
             <button
@@ -1398,6 +1544,78 @@ export function Inspector({
                     )
                   }
                 />
+                <textarea
+                  className="st-textarea"
+                  rows={2}
+                  placeholder="Expandable detail popup (Markdown supported)"
+                  value={item.detail ?? ''}
+                  onChange={(e) =>
+                    updateSection((sec) =>
+                      sec.layout.type === 'grid-cards'
+                        ? {
+                            ...sec,
+                            layout: {
+                              type: 'grid-cards',
+                              slots: {
+                                ...sec.layout.slots,
+                                items: sec.layout.slots.items.map((i) =>
+                                  i.id === item.id ? { ...i, detail: e.target.value } : i
+                                ),
+                              },
+                            },
+                          }
+                        : sec
+                    )
+                  }
+                />
+                <div className="st-row">
+                  <input
+                    className="st-input"
+                    placeholder="Link label"
+                    value={item.linkLabel ?? ''}
+                    onChange={(e) =>
+                      updateSection((sec) =>
+                        sec.layout.type === 'grid-cards'
+                          ? {
+                              ...sec,
+                              layout: {
+                                type: 'grid-cards',
+                                slots: {
+                                  ...sec.layout.slots,
+                                  items: sec.layout.slots.items.map((i) =>
+                                    i.id === item.id ? { ...i, linkLabel: e.target.value } : i
+                                  ),
+                                },
+                              },
+                            }
+                          : sec
+                      )
+                    }
+                  />
+                  <input
+                    className="st-input"
+                    placeholder="https://..."
+                    value={item.linkUrl ?? ''}
+                    onChange={(e) =>
+                      updateSection((sec) =>
+                        sec.layout.type === 'grid-cards'
+                          ? {
+                              ...sec,
+                              layout: {
+                                type: 'grid-cards',
+                                slots: {
+                                  ...sec.layout.slots,
+                                  items: sec.layout.slots.items.map((i) =>
+                                    i.id === item.id ? { ...i, linkUrl: e.target.value } : i
+                                  ),
+                                },
+                              },
+                            }
+                          : sec
+                      )
+                    }
+                  />
+                </div>
                 <button
                   type="button"
                   className="st-btn"

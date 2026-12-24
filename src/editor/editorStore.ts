@@ -57,6 +57,7 @@ export type EditorAction =
     }
   | { type: 'UNDO' }
   | { type: 'REDO' }
+  | { type: 'COMMIT_HISTORY'; snapshot: Project }
   | { type: 'SET_MISSING_ASSETS'; missingAssetIds: string[] }
   | { type: 'CLEAR_MISSING_ASSET'; assetId: string };
 
@@ -226,6 +227,21 @@ export function createInitialEditorState(project: Project): EditorState {
     isDirty: false,
     missingAssetIds: [],
   };
+}
+
+function clampSelection(project: Project, selected: Selection): Selection {
+  if (selected.kind === 'page') return selected;
+  const sec = project.sections.find((s) => s.id === selected.sectionId);
+  if (!sec) {
+    return project.sections[0]
+      ? { kind: 'section', sectionId: project.sections[0].id }
+      : { kind: 'page' };
+  }
+  if (selected.kind === 'element') {
+    const exists = sec.elements.some((el) => el.id === selected.elementId);
+    if (!exists) return { kind: 'section', sectionId: sec.id };
+  }
+  return selected;
 }
 
 export function editorReducer(state: EditorState, action: EditorAction): EditorState {
@@ -437,9 +453,11 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
     case 'UNDO': {
       if (state.historyPast.length === 0) return state;
       const previous = state.historyPast[state.historyPast.length - 1];
+      const restored = cloneProject(previous);
       return {
         ...state,
-        project: cloneProject(previous),
+        project: restored,
+        selected: clampSelection(restored, state.selected),
         historyPast: state.historyPast.slice(0, -1),
         historyFuture: [cloneProject(state.project), ...state.historyFuture],
         isDirty: true,
@@ -449,11 +467,26 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
     case 'REDO': {
       if (state.historyFuture.length === 0) return state;
       const [next, ...rest] = state.historyFuture;
+      const restored = cloneProject(next);
       return {
         ...state,
-        project: cloneProject(next),
+        project: restored,
+        selected: clampSelection(restored, state.selected),
         historyPast: [...state.historyPast, cloneProject(state.project)],
         historyFuture: rest,
+        isDirty: true,
+      };
+    }
+
+    case 'COMMIT_HISTORY': {
+      const past = [...state.historyPast, cloneProject(action.snapshot)];
+      if (past.length > MAX_HISTORY) {
+        past.splice(0, past.length - MAX_HISTORY);
+      }
+      return {
+        ...state,
+        historyPast: past,
+        historyFuture: [],
         isDirty: true,
       };
     }

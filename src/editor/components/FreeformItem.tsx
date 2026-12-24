@@ -55,8 +55,10 @@ export function FreeformItem({
     zIndex: element.zIndex,
     opacity: element.opacity,
     transform: `rotate(${element.rotation}deg)`,
-    ['--pc-dur' as string]: `${element.animation.durationMs}ms`,
-    ['--pc-delay' as string]: `${element.animation.delayMs}ms`,
+  };
+  const animStyle: React.CSSProperties = {
+    ['--pc-dur' as string]: `${Math.max(0, element.animation.durationMs)}ms`,
+    ['--pc-delay' as string]: `${Math.max(0, element.animation.delayMs)}ms`,
   };
 
   let body: React.ReactNode = null;
@@ -72,7 +74,10 @@ export function FreeformItem({
         onChange={(e) => onInlineTextChange(e.target.value)}
         onBlur={onEndInlineEdit}
         onKeyDown={(e) => {
-          if (e.key === 'Escape') onEndInlineEdit();
+          if (e.key === 'Escape') {
+            e.stopPropagation();
+            onEndInlineEdit();
+          }
         }}
       />
     );
@@ -196,8 +201,6 @@ export function FreeformItem({
       className={`pc-el st-canvas-el-wrap${isSelected ? ' is-selected' : ''}`}
       data-el-id={element.id}
       data-el-kind={element.kind}
-      data-entrance={element.animation.entrance}
-      data-hover={element.animation.hoverEffect}
       style={style}
       onPointerDown={onSelect}
       onDoubleClick={(e) => {
@@ -205,7 +208,14 @@ export function FreeformItem({
         onDoubleClick();
       }}
     >
-      {body}
+      <div
+        className="pc-el-anim"
+        data-entrance={element.animation.entrance}
+        data-hover={element.animation.hoverEffect}
+        style={animStyle}
+      >
+        {body}
+      </div>
       {isSelected && !isEditing && (
         <>
           <div

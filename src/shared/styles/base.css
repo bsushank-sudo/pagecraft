@@ -94,6 +94,11 @@ body {
   user-select: text;
 }
 
+.pc-el-anim {
+  width: 100%;
+  height: 100%;
+}
+
 .pc-el-inner {
   width: 100%;
   height: 100%;
@@ -262,8 +267,12 @@ body {
   pointer-events: none;
   overflow-y: auto;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
+}
+
+.pc-page[data-mode='deck'] .pc-stage {
+  margin: auto;
 }
 
 .pc-page[data-mode='deck'] .pc-section.is-active {

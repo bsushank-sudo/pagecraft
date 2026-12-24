@@ -9,7 +9,6 @@ import {
   Project,
   Section,
   STAGE_WIDTH,
-  stageHeightPx,
 } from '../shared/schema';
 import { escapeHtml, sanitizeHexColor, sanitizeUrl } from '../shared/escape';
 import { renderMarkdown } from '../shared/markdown';
@@ -29,17 +28,29 @@ interface ModalPayload {
   imageUrl?: string;
 }
 
+const VALID_FRAME_STYLES = new Set(['none', 'polaroid', 'shadow', 'border']);
+const VALID_FITS = new Set(['cover', 'contain']);
+const VALID_TAPE_STYLES = new Set(['none', 'top', 'corners']);
+const VALID_FONT_WEIGHTS = new Set([400, 500, 600, 700, 800]);
+const VALID_ALIGNS = new Set(['left', 'center', 'right']);
+
 export function composeSharedCss(): string {
   return [themesCss, baseCss, layoutsCss, animationsCss].join('\n\n');
 }
 
+function safeStageHeight(h: unknown): 'standard' | 'tall' {
+  return h === 'tall' ? 'tall' : 'standard';
+}
+
 function animAttrs(anim: AnimationSpec): string {
+  const dur = Math.max(0, Math.round(anim.durationMs || 0));
+  const delay = Math.max(0, Math.round(anim.delayMs || 0));
   return [
     `data-entrance="${escapeHtml(anim.entrance)}"`,
-    `data-dur="${Math.max(0, Math.round(anim.durationMs || 0))}"`,
-    `data-delay="${Math.max(0, Math.round(anim.delayMs || 0))}"`,
+    `data-dur="${dur}"`,
+    `data-delay="${delay}"`,
     `data-hover="${escapeHtml(anim.hoverEffect)}"`,
-    `style="--pc-dur:${Math.max(0, Math.round(anim.durationMs || 0))}ms;--pc-delay:${Math.max(0, Math.round(anim.delayMs || 0))}ms;"`,
+    `style="--pc-dur:${dur}ms;--pc-delay:${delay}ms;"`,
   ].join(' ');
 }
 
@@ -81,7 +92,7 @@ function renderActionButton(
     modals.push({
       id: modalId,
       title: action.modalTitle || label || 'Details',
-      bodyHtml: renderMarkdown(action.modalBody || action.value || ''),
+      bodyHtml: renderMarkdown(action.modalBody || ''),
     });
     return `<button type="button" class="${classes}" data-modal-id="${modalId}">${safeLabel}</button>`;
   }
@@ -225,8 +236,12 @@ function renderStructuredLayout(
             .map((t) => `<span class="pc-tag">${escapeHtml(t)}</span>`)
             .join('');
           const safeLink = item.linkUrl ? sanitizeUrl(item.linkUrl) : null;
+          const linkTarget =
+            safeLink && safeLink.startsWith('#')
+              ? ''
+              : ' target="_blank" rel="noopener noreferrer"';
           const linkEl = safeLink
-            ? `<a class="pc-link-pill" href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.linkLabel || 'Open')}</a>`
+            ? `<a class="pc-link-pill" href="${escapeHtml(safeLink)}"${linkTarget}>${escapeHtml(item.linkLabel || 'Open')}</a>`
             : '';
           let detailEl = '';
           if (item.detail && item.detail.trim()) {
@@ -326,7 +341,10 @@ function renderElement(
   const width = (el.width / STAGE_WIDTH) * 100;
   const height = (el.height / stageH) * 100;
   const mobileRole = el.kind === 'shape' || el.kind === 'sticker' ? 'decor' : 'content';
+  const dur = Math.max(0, Math.round(el.animation.durationMs || 0));
+  const delay = Math.max(0, Math.round(el.animation.delayMs || 0));
 
+  // Outer .pc-el holds positioning, rotation, opacity, and parallax so entrance keyframes never clobber them.
   const baseStyle = [
     `left:${left.toFixed(3)}%`,
     `top:${top.toFixed(3)}%`,
@@ -335,8 +353,6 @@ function renderElement(
     `z-index:${Math.round(el.zIndex)}`,
     `opacity:${Math.max(0, Math.min(1, el.opacity))}`,
     `transform:rotate(${Number(el.rotation) || 0}deg)`,
-    `--pc-dur:${Math.max(0, Math.round(el.animation.durationMs || 0))}ms`,
-    `--pc-delay:${Math.max(0, Math.round(el.animation.delayMs || 0))}ms`,
   ].join(';');
 
   const parallaxAttr = el.parallaxSpeed
@@ -352,20 +368,25 @@ function renderElement(
         ? `background:${safeBg};padding:${((el.padding ?? 10) / STAGE_WIDTH) * 100}cqw;border-radius:10px;`
         : '';
       const safeColor = sanitizeHexColor(el.color) || 'var(--pc-ink)';
-      inner = `<div class="pc-el-inner pc-el-text" style="font-family:${fontVarForRole(el.fontRole)};font-size:${fontCqw.toFixed(2)}cqw;font-weight:${el.fontWeight};color:${safeColor};text-align:${escapeHtml(el.align)};${pillStyle}"><div class="pc-md">${renderMarkdown(el.text)}</div></div>`;
+      const safeWeight = VALID_FONT_WEIGHTS.has(Number(el.fontWeight)) ? Number(el.fontWeight) : 400;
+      const safeAlign = VALID_ALIGNS.has(el.align) ? el.align : 'left';
+      inner = `<div class="pc-el-inner pc-el-text" style="font-family:${fontVarForRole(el.fontRole)};font-size:${fontCqw.toFixed(2)}cqw;font-weight:${safeWeight};color:${safeColor};text-align:${safeAlign};${pillStyle}"><div class="pc-md">${renderMarkdown(el.text)}</div></div>`;
       break;
     }
     case 'image': {
       const url = options.assetUrlMap[el.assetId];
-      const frameClass = el.frameStyle !== 'none' ? `pc-frame-${el.frameStyle}` : '';
+      const safeFrame = VALID_FRAME_STYLES.has(el.frameStyle) ? el.frameStyle : 'none';
+      const safeFit = VALID_FITS.has(el.fit) ? el.fit : 'cover';
+      const frameClass = safeFrame !== 'none' ? `pc-frame-${safeFrame}` : '';
       const content = url
-        ? `<img src="${escapeHtml(url)}" alt="${escapeHtml(el.alt)}" style="object-fit:${el.fit};border-radius:${Math.max(0, el.borderRadius)}px;" loading="lazy" />`
+        ? `<img src="${escapeHtml(url)}" alt="${escapeHtml(el.alt)}" style="object-fit:${safeFit};border-radius:${Math.max(0, Number(el.borderRadius) || 0)}px;" loading="lazy" />`
         : `<div class="pc-media-placeholder">${escapeHtml(el.alt || 'Missing image')}</div>`;
       inner = `<div class="pc-el-inner pc-el-image ${frameClass}">${content}</div>`;
       break;
     }
     case 'note': {
-      const tapeClass = el.tapeStyle !== 'none' ? `pc-tape-${el.tapeStyle}` : '';
+      const safeTape = VALID_TAPE_STYLES.has(el.tapeStyle) ? el.tapeStyle : 'none';
+      const tapeClass = safeTape !== 'none' ? `pc-tape-${safeTape}` : '';
       const fill = sanitizeHexColor(el.fill) || '#fef3c7';
       const ink = sanitizeHexColor(el.inkColor) || '#272017';
       const fontCqw = ((el.fontSize || 22) / STAGE_WIDTH) * 100;
@@ -388,7 +409,7 @@ function renderElement(
     }
   }
 
-  return `<div class="pc-el" data-el-id="${escapeHtml(el.id)}" data-el-kind="${el.kind}" data-mobile-role="${mobileRole}" data-entrance="${escapeHtml(el.animation.entrance)}" data-dur="${Math.max(0, Math.round(el.animation.durationMs || 0))}" data-delay="${Math.max(0, Math.round(el.animation.delayMs || 0))}" data-hover="${escapeHtml(el.animation.hoverEffect)}"${parallaxAttr} style="${baseStyle}">${inner}</div>`;
+  return `<div class="pc-el" data-el-id="${escapeHtml(el.id)}" data-el-kind="${el.kind}" data-mobile-role="${mobileRole}"${parallaxAttr} style="${baseStyle}"><div class="pc-el-anim" data-entrance="${escapeHtml(el.animation.entrance)}" data-dur="${dur}" data-delay="${delay}" data-hover="${escapeHtml(el.animation.hoverEffect)}" style="--pc-dur:${dur}ms;--pc-delay:${delay}ms;">${inner}</div></div>`;
 }
 
 function escapeInlineScript(code: string): string {
@@ -399,7 +420,7 @@ export function renderProjectHtml(project: Project, options: ExportRenderOptions
   const { meta, introReveal, sections } = project;
   const overrideVars = resolveThemeOverrideVars(meta.themeOverrides);
   const overrideCss = Object.keys(overrideVars).length
-    ? `:root{${Object.entries(overrideVars)
+    ? `.pc-page[data-theme="${escapeHtml(meta.themeId)}"]{${Object.entries(overrideVars)
         .map(([k, v]) => `${k}:${v}`)
         .join(';')};}`
     : '';
@@ -409,14 +430,16 @@ export function renderProjectHtml(project: Project, options: ExportRenderOptions
     .map((url) => `<link rel="stylesheet" href="${escapeHtml(url)}" />`)
     .join('\n  ');
 
-  const faviconSvg = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>${encodeURIComponent(meta.faviconEmoji || '✨')}</text></svg>`;
+  const safeFaviconChar = encodeURIComponent(escapeHtml(meta.faviconEmoji || '✨'));
+  const faviconSvg = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>${safeFaviconChar}</text></svg>`;
 
   const validSectionIds = new Set(sections.map((s) => s.id));
   const modals: ModalPayload[] = [];
 
   const sectionsHtml = sections
     .map((section, idx) => {
-      const stageH = stageHeightPx(section.stageHeight);
+      const stageHeight = safeStageHeight(section.stageHeight);
+      const stageH = stageHeight === 'tall' ? 900 : 675;
       const safeBg = sanitizeHexColor(section.backgroundOverride);
       const bgStyle = safeBg ? ` style="background:${safeBg};"` : '';
       const activeCls = meta.playbackMode === 'deck' && idx === 0 ? ' is-active' : '';
@@ -428,7 +451,7 @@ export function renderProjectHtml(project: Project, options: ExportRenderOptions
 
       return `
         <section class="pc-section${activeCls}" data-section-id="${escapeHtml(section.id)}"${bgStyle}>
-          <div class="pc-stage" data-stage-height="${section.stageHeight}">
+          <div class="pc-stage" data-stage-height="${stageHeight}">
             <div class="pc-stage-content">${structured}</div>
             ${freeform ? `<div class="pc-freeform-layer">${freeform}</div>` : ''}
           </div>

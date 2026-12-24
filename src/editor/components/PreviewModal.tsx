@@ -34,7 +34,8 @@ export function PreviewModal({ project, assets, onClose }: PreviewModalProps) {
       <iframe
         className="st-preview-frame"
         title="Page preview"
-        sandbox="allow-scripts allow-modals allow-popups"
+        sandbox="allow-scripts allow-modals allow-popups allow-popups-to-escape-sandbox"
+        allow="clipboard-write"
         srcDoc={srcDoc}
       />
     </div>

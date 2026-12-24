@@ -1,5 +1,5 @@
 import { ShapeType } from './schema';
-import { escapeHtml } from './escape';
+import { escapeHtml, sanitizeHexColor } from './escape';
 
 export interface StickerDef {
   id: string;
@@ -70,12 +70,19 @@ export const SHAPE_TYPES: ShapeType[] = [
   'blob',
 ];
 
+function sanitizeSvgColor(value: string | undefined, fallback: string): string {
+  if (!value) return fallback;
+  const trimmed = value.trim().toLowerCase();
+  if (trimmed === 'none' || trimmed === 'transparent') return trimmed;
+  return sanitizeHexColor(value) ?? fallback;
+}
+
 export function renderStickerSvg(
   stickerId: string,
   color: string,
   customEmoji?: string
 ): string {
-  const safeColor = escapeHtml(color || '#f59e0b');
+  const safeColor = sanitizeHexColor(color) ?? '#f59e0b';
   if (customEmoji && customEmoji.trim()) {
     return `<svg viewBox="0 0 24 24" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeHtml(customEmoji)}"><text x="12" y="17" text-anchor="middle" font-size="16">${escapeHtml(customEmoji)}</text></svg>`;
   }
@@ -92,8 +99,8 @@ export function renderShapeSvg(
   stroke: string,
   strokeWidth: number
 ): string {
-  const safeFill = escapeHtml(fill || 'transparent');
-  const safeStroke = escapeHtml(stroke || 'none');
+  const safeFill = sanitizeSvgColor(fill, 'transparent');
+  const safeStroke = sanitizeSvgColor(stroke, 'none');
   const sw = Number.isFinite(strokeWidth) ? Math.max(0, Math.min(24, strokeWidth)) : 0;
 
   let shapeBody = '';
