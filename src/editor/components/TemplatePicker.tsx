@@ -18,7 +18,7 @@ export function TemplatePicker({
   return (
     <div className="st-modal-backdrop" role="dialog" aria-modal="true" aria-label="Choose a starter template">
       <div className="st-modal-panel">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
           <div>
             <h1 style={{ margin: '0 0 6px', fontSize: 24, fontWeight: 800, letterSpacing: '-0.02em' }}>
               Start something expressive

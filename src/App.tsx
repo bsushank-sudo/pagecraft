@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { Layers, Palette, Square } from 'lucide-react';
 import {
   DEFAULT_ANIMATION,
   FreeformElement,
@@ -42,6 +43,7 @@ export function App() {
   const [showExport, setShowExport] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [motionKey, setMotionKey] = useState(0);
+  const [mobilePane, setMobilePane] = useState<'canvas' | 'slides' | 'style'>('canvas');
   const [toast, setToast] = useState<ToastState | null>(null);
 
   const importInputRef = useRef<HTMLInputElement>(null);
@@ -218,6 +220,7 @@ export function App() {
       };
     }
     dispatch({ type: 'ADD_ELEMENT', sectionId: secId, element: el });
+    setMobilePane('canvas');
   }
 
   async function handleImportFile(file: File) {
@@ -316,15 +319,19 @@ export function App() {
         onOpenExport={() => setShowExport(true)}
       />
 
-      <div className="st-body">
+      <div className="st-body" data-mobile-pane={mobilePane}>
         <LeftPanel
           sections={state.project.sections}
           activeSectionId={activeSection.id}
           onSelectSection={(sectionId) => {
             setActiveSectionId(sectionId);
             dispatch({ type: 'SELECT', selection: { kind: 'section', sectionId } });
+            setMobilePane('canvas');
           }}
-          onSelectPage={() => dispatch({ type: 'SELECT', selection: { kind: 'page' } })}
+          onSelectPage={() => {
+            dispatch({ type: 'SELECT', selection: { kind: 'page' } });
+            setMobilePane('style');
+          }}
           onAddSection={(layoutType) =>
             dispatch({ type: 'ADD_SECTION', layoutType, afterSectionId: activeSection.id })
           }
@@ -435,6 +442,39 @@ export function App() {
           onReplayMotion={() => setMotionKey((k) => k + 1)}
         />
       </div>
+
+      <nav className="st-mobile-tabs" role="tablist" aria-label="Studio panels">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobilePane === 'canvas'}
+          className={`st-mobile-tab${mobilePane === 'canvas' ? ' is-active' : ''}`}
+          onClick={() => setMobilePane('canvas')}
+        >
+          <Square size={17} />
+          <span>Canvas</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobilePane === 'slides'}
+          className={`st-mobile-tab${mobilePane === 'slides' ? ' is-active' : ''}`}
+          onClick={() => setMobilePane('slides')}
+        >
+          <Layers size={17} />
+          <span>Slides</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobilePane === 'style'}
+          className={`st-mobile-tab${mobilePane === 'style' ? ' is-active' : ''}`}
+          onClick={() => setMobilePane('style')}
+        >
+          <Palette size={17} />
+          <span>Style</span>
+        </button>
+      </nav>
 
       {/* Hidden file inputs */}
       <input
