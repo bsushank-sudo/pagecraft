@@ -46,6 +46,119 @@ const LAYOUT_LABELS: Array<{ value: LayoutType; label: string }> = [
   { value: 'blank', label: 'Blank Canvas' },
 ];
 
+interface ButtonActionEditorProps {
+  action: ButtonAction;
+  sections: Section[];
+  currentSectionId: string;
+  labelPrefix?: string;
+  onChange: (next: ButtonAction) => void;
+}
+
+function ButtonActionEditor({
+  action,
+  sections,
+  currentSectionId,
+  labelPrefix = 'Button',
+  onChange,
+}: ButtonActionEditorProps) {
+  const targetExists =
+    action.type !== 'goto-section' || sections.some((s) => s.id === action.value);
+  const pickDefaultSlideId = () => {
+    const idx = sections.findIndex((s) => s.id === currentSectionId);
+    if (sections.length > 1 && idx >= 0) {
+      return sections[(idx + 1) % sections.length].id;
+    }
+    return sections[0]?.id ?? '';
+  };
+
+  return (
+    <>
+      <label className="st-field">
+        <span className="st-field-label">{labelPrefix} Action</span>
+        <select
+          aria-label={`${labelPrefix} Action`}
+          className="st-select"
+          value={action.type}
+          onChange={(e) => {
+            const nextType = e.target.value as ButtonAction['type'];
+            const nextValue =
+              nextType === 'modal'
+                ? ''
+                : nextType === 'goto-section'
+                  ? sections.some((s) => s.id === action.value)
+                    ? action.value
+                    : pickDefaultSlideId()
+                  : action.type === 'goto-section'
+                    ? ''
+                    : action.value;
+            onChange({
+              ...action,
+              type: nextType,
+              value: nextValue,
+            });
+          }}
+        >
+          <option value="goto-section">Jump to Slide / Section</option>
+          <option value="link">Open URL</option>
+          <option value="copy">Copy Text</option>
+          <option value="modal">Open Popup Modal</option>
+        </select>
+      </label>
+      {action.type === 'goto-section' ? (
+        <label className="st-field">
+          <span className="st-field-label">Target Slide</span>
+          <select
+            aria-label={`${labelPrefix} Target Slide`}
+            className="st-select"
+            value={targetExists ? action.value : ''}
+            onChange={(e) => onChange({ ...action, value: e.target.value })}
+          >
+            <option value="">Choose slide...</option>
+            {sections.map((s, i) => (
+              <option key={s.id} value={s.id}>
+                {i + 1}. {s.name}
+              </option>
+            ))}
+          </select>
+          {!targetExists && (
+            <span style={{ fontSize: 11, color: '#fca5a5', marginTop: 2 }}>
+              Target slide was deleted — pick another slide.
+            </span>
+          )}
+        </label>
+      ) : action.type === 'modal' ? (
+        <>
+          <label className="st-field">
+            <span className="st-field-label">Modal Title</span>
+            <input
+              className="st-input"
+              value={action.modalTitle ?? ''}
+              onChange={(e) => onChange({ ...action, modalTitle: e.target.value })}
+            />
+          </label>
+          <MarkdownField
+            label="Modal Body"
+            value={action.modalBody ?? ''}
+            onChange={(modalBody) => onChange({ ...action, modalBody })}
+          />
+        </>
+      ) : (
+        <label className="st-field">
+          <span className="st-field-label">
+            {action.type === 'copy' ? 'Text to Copy' : 'URL'}
+          </span>
+          <input
+            className="st-input"
+            placeholder={action.type === 'copy' ? 'email@example.com' : 'https://example.com'}
+            value={action.value}
+            onChange={(e) => onChange({ ...action, value: e.target.value })}
+          />
+        </label>
+      )}
+    </>
+  );
+}
+
 export function Inspector({
   state,
   dispatch,
@@ -644,83 +757,12 @@ export function Inspector({
                   <option value="soft">Soft</option>
                 </select>
               </label>
-              <label className="st-field">
-                <span className="st-field-label">Button Action</span>
-                <select
-                  aria-label="Button Action"
-                  className="st-select"
-                  value={selectedElement.action.type}
-                  onChange={(e) => {
-                    const nextType = e.target.value as ButtonAction['type'];
-                    updateEl({
-                      action: {
-                        ...selectedElement.action,
-                        type: nextType,
-                        value: nextType === 'modal' ? '' : selectedElement.action.value,
-                      },
-                    });
-                  }}
-                >
-                  <option value="link">Open URL</option>
-                  <option value="copy">Copy Text</option>
-                  <option value="modal">Open Popup Modal</option>
-                  <option value="goto-section">Jump to Section</option>
-                </select>
-              </label>
-              {selectedElement.action.type === 'goto-section' ? (
-                <label className="st-field">
-                  <span className="st-field-label">Target Section</span>
-                  <select
-                    className="st-select"
-                    value={selectedElement.action.value}
-                    onChange={(e) =>
-                      updateEl({ action: { ...selectedElement.action, value: e.target.value } })
-                    }
-                  >
-                    <option value="">Choose section...</option>
-                    {project.sections.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ) : selectedElement.action.type === 'modal' ? (
-                <>
-                  <label className="st-field">
-                    <span className="st-field-label">Modal Title</span>
-                    <input
-                      className="st-input"
-                      value={selectedElement.action.modalTitle ?? ''}
-                      onChange={(e) =>
-                        updateEl({
-                          action: { ...selectedElement.action, modalTitle: e.target.value },
-                        })
-                      }
-                    />
-                  </label>
-                  <MarkdownField
-                    label="Modal Body"
-                    value={selectedElement.action.modalBody ?? ''}
-                    onChange={(modalBody) =>
-                      updateEl({ action: { ...selectedElement.action, modalBody } })
-                    }
-                  />
-                </>
-              ) : (
-                <label className="st-field">
-                  <span className="st-field-label">
-                    {selectedElement.action.type === 'copy' ? 'Text to Copy' : 'URL'}
-                  </span>
-                  <input
-                    className="st-input"
-                    value={selectedElement.action.value}
-                    onChange={(e) =>
-                      updateEl({ action: { ...selectedElement.action, value: e.target.value } })
-                    }
-                  />
-                </label>
-              )}
+              <ButtonActionEditor
+                action={selectedElement.action}
+                sections={project.sections}
+                currentSectionId={activeSection.id}
+                onChange={(action) => updateEl({ action })}
+              />
             </>
           )}
         </div>
@@ -982,46 +1024,76 @@ export function Inspector({
                 )
               }
             />
-            <div className="st-row">
-              <label className="st-field">
-                <span className="st-field-label">Primary Button Label</span>
-                <input
-                  className="st-input"
-                  value={activeSection.layout.slots.ctaLabel}
-                  onChange={(e) =>
-                    updateSection((sec) =>
-                      sec.layout.type === 'hero-split'
-                        ? { ...sec, layout: { type: 'hero-split', slots: { ...sec.layout.slots, ctaLabel: e.target.value } } }
-                        : sec
-                    )
-                  }
-                />
-              </label>
-              <label className="st-field">
-                <span className="st-field-label">Button Target</span>
-                <input
-                  className="st-input"
-                  placeholder="URL or email"
-                  value={activeSection.layout.slots.ctaAction.value}
-                  onChange={(e) =>
+            <label className="st-field">
+              <span className="st-field-label">Primary Button Label</span>
+              <input
+                className="st-input"
+                value={activeSection.layout.slots.ctaLabel}
+                onChange={(e) =>
+                  updateSection((sec) =>
+                    sec.layout.type === 'hero-split'
+                      ? { ...sec, layout: { type: 'hero-split', slots: { ...sec.layout.slots, ctaLabel: e.target.value } } }
+                      : sec
+                  )
+                }
+              />
+            </label>
+            <ButtonActionEditor
+              action={activeSection.layout.slots.ctaAction}
+              sections={project.sections}
+              currentSectionId={activeSection.id}
+              labelPrefix="Primary Button"
+              onChange={(ctaAction) =>
+                updateSection((sec) =>
+                  sec.layout.type === 'hero-split'
+                    ? { ...sec, layout: { type: 'hero-split', slots: { ...sec.layout.slots, ctaAction } } }
+                    : sec
+                )
+              }
+            />
+            {activeSection.layout.slots.secondaryCtaAction && (
+              <>
+                <label className="st-field">
+                  <span className="st-field-label">Secondary Button Label</span>
+                  <input
+                    className="st-input"
+                    value={activeSection.layout.slots.secondaryCtaLabel ?? ''}
+                    onChange={(e) =>
+                      updateSection((sec) =>
+                        sec.layout.type === 'hero-split'
+                          ? {
+                              ...sec,
+                              layout: {
+                                type: 'hero-split',
+                                slots: { ...sec.layout.slots, secondaryCtaLabel: e.target.value },
+                              },
+                            }
+                          : sec
+                      )
+                    }
+                  />
+                </label>
+                <ButtonActionEditor
+                  action={activeSection.layout.slots.secondaryCtaAction}
+                  sections={project.sections}
+                  currentSectionId={activeSection.id}
+                  labelPrefix="Secondary Button"
+                  onChange={(secondaryCtaAction) =>
                     updateSection((sec) =>
                       sec.layout.type === 'hero-split'
                         ? {
                             ...sec,
                             layout: {
                               type: 'hero-split',
-                              slots: {
-                                ...sec.layout.slots,
-                                ctaAction: { ...sec.layout.slots.ctaAction, value: e.target.value },
-                              },
+                              slots: { ...sec.layout.slots, secondaryCtaAction },
                             },
                           }
                         : sec
                     )
                   }
                 />
-              </label>
-            </div>
+              </>
+            )}
             <button
               type="button"
               className="st-btn"
@@ -1082,46 +1154,33 @@ export function Inspector({
                 )
               }
             />
-            <div className="st-row">
-              <label className="st-field">
-                <span className="st-field-label">Button Label</span>
-                <input
-                  className="st-input"
-                  value={activeSection.layout.slots.ctaLabel}
-                  onChange={(e) =>
-                    updateSection((sec) =>
-                      sec.layout.type === 'hero-centered'
-                        ? { ...sec, layout: { type: 'hero-centered', slots: { ...sec.layout.slots, ctaLabel: e.target.value } } }
-                        : sec
-                    )
-                  }
-                />
-              </label>
-              <label className="st-field">
-                <span className="st-field-label">Button Target</span>
-                <input
-                  className="st-input"
-                  placeholder="URL or email"
-                  value={activeSection.layout.slots.ctaAction.value}
-                  onChange={(e) =>
-                    updateSection((sec) =>
-                      sec.layout.type === 'hero-centered'
-                        ? {
-                            ...sec,
-                            layout: {
-                              type: 'hero-centered',
-                              slots: {
-                                ...sec.layout.slots,
-                                ctaAction: { ...sec.layout.slots.ctaAction, value: e.target.value },
-                              },
-                            },
-                          }
-                        : sec
-                    )
-                  }
-                />
-              </label>
-            </div>
+            <label className="st-field">
+              <span className="st-field-label">Button Label</span>
+              <input
+                className="st-input"
+                value={activeSection.layout.slots.ctaLabel}
+                onChange={(e) =>
+                  updateSection((sec) =>
+                    sec.layout.type === 'hero-centered'
+                      ? { ...sec, layout: { type: 'hero-centered', slots: { ...sec.layout.slots, ctaLabel: e.target.value } } }
+                      : sec
+                  )
+                }
+              />
+            </label>
+            <ButtonActionEditor
+              action={activeSection.layout.slots.ctaAction}
+              sections={project.sections}
+              currentSectionId={activeSection.id}
+              labelPrefix="Button"
+              onChange={(ctaAction) =>
+                updateSection((sec) =>
+                  sec.layout.type === 'hero-centered'
+                    ? { ...sec, layout: { type: 'hero-centered', slots: { ...sec.layout.slots, ctaAction } } }
+                    : sec
+                )
+              }
+            />
             <button
               type="button"
               className="st-btn"

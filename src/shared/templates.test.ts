@@ -73,6 +73,45 @@ describe('starter templates', () => {
     expect(a.sections[0].id).not.toBe(b.sections[0].id);
   });
 
+  it('wires every goto-section button across all 12 templates to a real existing slide', () => {
+    for (const tpl of STARTER_TEMPLATES) {
+      const project = tpl.create();
+      const validIds = new Set(project.sections.map((s) => s.id));
+      let gotoCount = 0;
+
+      for (const sec of project.sections) {
+        if (sec.layout.type === 'hero-split') {
+          if (sec.layout.slots.ctaAction.type === 'goto-section') {
+            expect(validIds.has(sec.layout.slots.ctaAction.value), `${tpl.id} primary CTA dangling`).toBe(true);
+            gotoCount += 1;
+          }
+          if (sec.layout.slots.secondaryCtaAction?.type === 'goto-section') {
+            expect(
+              validIds.has(sec.layout.slots.secondaryCtaAction.value),
+              `${tpl.id} secondary CTA dangling`
+            ).toBe(true);
+            gotoCount += 1;
+          }
+        } else if (sec.layout.type === 'hero-centered') {
+          if (sec.layout.slots.ctaAction.type === 'goto-section') {
+            expect(validIds.has(sec.layout.slots.ctaAction.value), `${tpl.id} hero CTA dangling`).toBe(true);
+            gotoCount += 1;
+          }
+        }
+        for (const el of sec.elements) {
+          if (el.kind === 'button' && el.action.type === 'goto-section') {
+            expect(validIds.has(el.action.value), `${tpl.id} button ${el.label} dangling`).toBe(true);
+            gotoCount += 1;
+          }
+        }
+      }
+
+      if (tpl.id !== 'blank-canvas') {
+        expect(gotoCount, `${tpl.id} should have at least one slide-navigation button`).toBeGreaterThanOrEqual(1);
+      }
+    }
+  });
+
   it('creates valid default sections for all 8 layout types', () => {
     const layouts: LayoutType[] = [
       'hero-split',

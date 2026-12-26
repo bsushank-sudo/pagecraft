@@ -363,6 +363,7 @@ function createDigitalResume(): Project {
 }
 
 function createLoveLetter(): Project {
+  const momentsId = createId('sec');
   return {
     version: '1.0',
     meta: {
@@ -432,10 +433,26 @@ function createLoveLetter(): Project {
             parallaxSpeed: 0,
             animation: { entrance: 'fade', durationMs: 700, delayMs: 500, hoverEffect: 'tilt' },
           },
+          {
+            id: createId('el'),
+            kind: 'button',
+            label: 'See Our Moments →',
+            action: { type: 'goto-section', value: momentsId },
+            style: 'soft',
+            x: 915,
+            y: 448,
+            width: 210,
+            height: 48,
+            rotation: 0,
+            zIndex: 5,
+            opacity: 1,
+            parallaxSpeed: 0,
+            animation: { entrance: 'spring', durationMs: 650, delayMs: 420, hoverEffect: 'lift' },
+          },
         ],
       },
       {
-        id: createId('sec'),
+        id: momentsId,
         name: 'Our Moments',
         stageHeight: 'standard',
         layout: {
@@ -608,6 +625,7 @@ function createMiniPortfolio(): Project {
 }
 
 function createEventInvite(): Project {
+  const scheduleId = createId('sec');
   return {
     version: '1.0',
     meta: {
@@ -639,8 +657,8 @@ function createEventInvite(): Project {
             eyebrow: 'Saturday • January 16 • 6:00 PM',
             heading: 'Rooftop Sunset Hangout!',
             body: 'Good music, warm fairy lights, pizza, and **your favorite people** all in one place.',
-            ctaLabel: 'RSVP by Email',
-            ctaAction: { type: 'copy', value: 'rsvp@example.com' },
+            ctaLabel: 'See the Schedule',
+            ctaAction: { type: 'goto-section', value: scheduleId },
           },
         },
         elements: [
@@ -680,7 +698,7 @@ function createEventInvite(): Project {
         ],
       },
       {
-        id: createId('sec'),
+        id: scheduleId,
         name: 'Schedule',
         stageHeight: 'standard',
         layout: {
@@ -1045,6 +1063,7 @@ function createCongratulationsCard(): Project {
 }
 
 function createThankYouCard(): Project {
+  const matteredId = createId('sec');
   return {
     version: '1.0',
     meta: {
@@ -1114,10 +1133,26 @@ function createThankYouCard(): Project {
             parallaxSpeed: 0,
             animation: { entrance: 'fade', durationMs: 650, delayMs: 420, hoverEffect: 'tilt' },
           },
+          {
+            id: createId('el'),
+            kind: 'button',
+            label: 'Why It Mattered →',
+            action: { type: 'goto-section', value: matteredId },
+            style: 'soft',
+            x: 920,
+            y: 446,
+            width: 205,
+            height: 48,
+            rotation: 0,
+            zIndex: 5,
+            opacity: 1,
+            parallaxSpeed: 0,
+            animation: { entrance: 'rise', durationMs: 650, delayMs: 360, hoverEffect: 'lift' },
+          },
         ],
       },
       {
-        id: createId('sec'),
+        id: matteredId,
         name: 'Why It Mattered',
         stageHeight: 'standard',
         layout: {
@@ -1336,6 +1371,8 @@ function createAnniversaryCard(): Project {
 }
 
 function createFarewellCard(): Project {
+  const momentsId = createId('sec');
+  const goodLuckId = createId('sec');
   return {
     version: '1.0',
     meta: {
@@ -1367,8 +1404,10 @@ function createFarewellCard(): Project {
             eyebrow: 'End of a Great Chapter',
             heading: 'We’re Really Going to Miss You',
             body: 'Working and laughing with you made every day **ten times better**. Wishing you nothing but great people and exciting projects ahead.',
-            ctaLabel: 'Keep in Touch',
-            ctaAction: { type: 'copy', value: 'team@example.com' },
+            ctaLabel: 'See Best Moments',
+            ctaAction: { type: 'goto-section', value: momentsId },
+            secondaryCtaLabel: 'Read Good Luck Note',
+            secondaryCtaAction: { type: 'goto-section', value: goodLuckId },
             portraitAlt: 'Team photo placeholder',
           },
         },
@@ -1409,7 +1448,7 @@ function createFarewellCard(): Project {
         ],
       },
       {
-        id: createId('sec'),
+        id: momentsId,
         name: 'Best Moments',
         stageHeight: 'standard',
         layout: {
@@ -1427,7 +1466,7 @@ function createFarewellCard(): Project {
         elements: [],
       },
       {
-        id: createId('sec'),
+        id: goodLuckId,
         name: 'Good Luck',
         stageHeight: 'standard',
         layout: {
@@ -1463,6 +1502,7 @@ function createFarewellCard(): Project {
 }
 
 function createGetWellSoon(): Project {
+  const careKitId = createId('sec');
   return {
     version: '1.0',
     meta: {
@@ -1532,10 +1572,26 @@ function createGetWellSoon(): Project {
             parallaxSpeed: 0,
             animation: { entrance: 'fade', durationMs: 650, delayMs: 400, hoverEffect: 'tilt' },
           },
+          {
+            id: createId('el'),
+            kind: 'button',
+            label: 'Care Kit →',
+            action: { type: 'goto-section', value: careKitId },
+            style: 'soft',
+            x: 910,
+            y: 446,
+            width: 215,
+            height: 48,
+            rotation: 0,
+            zIndex: 5,
+            opacity: 1,
+            parallaxSpeed: 0,
+            animation: { entrance: 'rise', durationMs: 650, delayMs: 340, hoverEffect: 'lift' },
+          },
         ],
       },
       {
-        id: createId('sec'),
+        id: careKitId,
         name: 'Care Kit',
         stageHeight: 'standard',
         layout: {

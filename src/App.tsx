@@ -209,13 +209,24 @@ export function App() {
         height: 72,
       };
     } else {
+      const sections = state.project.sections;
+      const currentIdx = sections.findIndex((s) => s.id === secId);
+      const nextSection =
+        sections.length > 1 ? sections[(currentIdx + 1) % sections.length] : null;
       el = {
         ...base,
         kind: 'button',
-        label: 'Click me',
-        action: { type: 'link', value: 'https://example.com' },
+        label: nextSection ? `Go to ${nextSection.name}` : 'Open Note',
+        action: nextSection
+          ? { type: 'goto-section', value: nextSection.id }
+          : {
+              type: 'modal',
+              value: '',
+              modalTitle: 'A Quick Note',
+              modalBody: 'Edit this popup message from the right Inspector panel.',
+            },
         style: 'solid',
-        width: 200,
+        width: 220,
         height: 52,
       };
     }
