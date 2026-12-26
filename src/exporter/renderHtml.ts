@@ -19,6 +19,7 @@ export interface ExportRenderOptions {
   assetUrlMap: Record<string, string>;
   inlineStyles?: string;
   inlineScript?: string;
+  embeddedProject?: Project;
 }
 
 interface ModalPayload {
@@ -108,7 +109,8 @@ function renderImageOrPlaceholder(
 ): string {
   const url = assetId ? assetUrlMap[assetId] : undefined;
   if (url) {
-    return `<img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" loading="lazy" />`;
+    const idAttr = assetId ? ` data-asset-id="${escapeHtml(assetId)}"` : '';
+    return `<img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}"${idAttr} loading="lazy" />`;
   }
   return `<div class="pc-media-placeholder">${escapeHtml(placeholderText)}</div>`;
 }
@@ -229,7 +231,7 @@ function renderStructuredLayout(
         .map((item, idx) => {
           const thumb =
             item.imageAssetId && assetUrlMap[item.imageAssetId]
-              ? `<img class="pc-card-thumb" src="${escapeHtml(assetUrlMap[item.imageAssetId])}" alt="${escapeHtml(item.title)}" loading="lazy" />`
+              ? `<img class="pc-card-thumb" src="${escapeHtml(assetUrlMap[item.imageAssetId])}" alt="${escapeHtml(item.title)}" data-asset-id="${escapeHtml(item.imageAssetId)}" loading="lazy" />`
               : '';
           const tags = item.tags
             .filter(Boolean)
@@ -379,7 +381,7 @@ function renderElement(
       const safeFit = VALID_FITS.has(el.fit) ? el.fit : 'cover';
       const frameClass = safeFrame !== 'none' ? `pc-frame-${safeFrame}` : '';
       const content = url
-        ? `<img src="${escapeHtml(url)}" alt="${escapeHtml(el.alt)}" style="object-fit:${safeFit};border-radius:${Math.max(0, Number(el.borderRadius) || 0)}px;" loading="lazy" />`
+        ? `<img src="${escapeHtml(url)}" alt="${escapeHtml(el.alt)}" data-asset-id="${escapeHtml(el.assetId)}" style="object-fit:${safeFit};border-radius:${Math.max(0, Number(el.borderRadius) || 0)}px;" loading="lazy" />`
         : `<div class="pc-media-placeholder">${escapeHtml(el.alt || 'Missing image')}</div>`;
       inner = `<div class="pc-el-inner pc-el-image ${frameClass}">${content}</div>`;
       break;
@@ -414,6 +416,15 @@ function renderElement(
 
 function escapeInlineScript(code: string): string {
   return code.replace(/<\/script/gi, '<\\/script');
+}
+
+function serializeEmbeddedProject(project: Project): string {
+  const { assetManifest: _manifest, ...rest } = project;
+  void _manifest;
+  return JSON.stringify(rest)
+    .replace(/</g, '\\u003c')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
 }
 
 export function renderProjectHtml(project: Project, options: ExportRenderOptions): string {
@@ -509,6 +520,10 @@ export function renderProjectHtml(project: Project, options: ExportRenderOptions
     ? `<script>${escapeInlineScript(options.inlineScript)}</script>`
     : `<script src="./app.js" defer></script>`;
 
+  const embeddedProjectTag = options.embeddedProject
+    ? `\n  <script type="application/json" id="pc-project-data">${serializeEmbeddedProject(options.embeddedProject)}</script>`
+    : '';
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -539,7 +554,7 @@ export function renderProjectHtml(project: Project, options: ExportRenderOptions
     </div>
     ${modalPayloadsHtml}
   </div>
-  ${scriptTag}
+  ${scriptTag}${embeddedProjectTag}
 </body>
 </html>`;
 }

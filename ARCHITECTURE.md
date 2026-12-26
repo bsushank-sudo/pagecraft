@@ -31,7 +31,7 @@ src/
 │   ├── markdown.ts                   # Safe Markdown subset -> HTML (**bold**, *italic*, - bullets, [label](url), line breaks)
 │   ├── themes.ts                     # 6 THEME_PRESETS, 6 FONT_PAIRS, resolveThemeOverrideVars(), getGoogleFontsUrls()
 │   ├── stickers.ts                   # 10 inline SVG STICKER_CATALOG entries, 7 SHAPE_TYPES, sanitized SVG renderers
-│   ├── templates.ts                  # 5 STARTER_TEMPLATES, createDefaultSection(), createTemplateProject()
+│   ├── templates.ts                  # 12 STARTER_TEMPLATES, createDefaultSection(), createTemplateProject()
 │   └── styles/                       # Shared CSS (imported directly in main.tsx AND concatenated via ?raw in exporter)
 │       ├── themes.css                # [data-theme='...'] CSS custom property sets
 │       ├── base.css                  # Stage scaling, freeform layers, buttons, deck nav, reveal cover, modal, <640px mobile flow
@@ -47,7 +47,7 @@ src/
 │   └── exportZip.ts                  # JSZip flat-root bundler + buildPreviewSrcDoc() + estimateExportSize()
 │
 ├── importer/
-│   └── importProject.ts              # Restores exported .zip (with assets/* safety checks) or bare project.json (missingAssetIds fallback)
+│   └── importProject.ts              # Restores exported .zip, single .html (embedded JSON or legacy DOM fallback), or bare project.json
 │
 └── editor/
     ├── studio.css                    # Dark-chrome editor shell CSS (scoped under .pc-studio / .st-* — never exported)

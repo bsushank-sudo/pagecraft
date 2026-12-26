@@ -224,8 +224,148 @@ describe('ZIP exporter & round-trip importer', () => {
     const html = await buildStandaloneHtml(project, makeAssetMap());
     expect(html).toContain('<style>');
     expect(html).toContain('<script>');
+    expect(html).toContain('id="pc-project-data"');
+    expect(html).toContain('data-asset-id="a1"');
     expect(html).toContain('data:image/png;base64,');
     expect(html).not.toContain('href="./styles.css"');
     expect(html).not.toContain('src="./app.js"');
+  });
+
+  it('round-trips a newly exported standalone HTML file with embedded images and XSS-safe JSON', async () => {
+    const project = createTemplateProject('birthday-card');
+    project.meta.title = 'Alex </script><script>alert(1)</script> Birthday';
+    project.meta.themeOverrides = { accentColor: '#e11d48', bgColor: '#fff1f2' };
+    project.sections[0].elements.push({
+      id: 'img-rt',
+      kind: 'image',
+      assetId: 'a1',
+      alt: 'Party photo',
+      fit: 'cover',
+      borderRadius: 12,
+      frameStyle: 'polaroid',
+      x: 40,
+      y: 60,
+      width: 240,
+      height: 200,
+      rotation: -4,
+      zIndex: 3,
+      opacity: 0.95,
+      parallaxSpeed: 0,
+      animation: { entrance: 'spring', durationMs: 650, delayMs: 120, hoverEffect: 'tilt' },
+    });
+
+    const { buildStandaloneHtml } = await import('./exportZip');
+    const html = await buildStandaloneHtml(project, makeAssetMap());
+    expect(html).not.toContain('Alex </script><script>alert(1)</script>');
+    expect(html).toContain('\\u003c/script>');
+
+    const file = new Blob([html], { type: 'text/html' });
+    const imported = await importProjectFile(file, 'birthday.html');
+    expect(imported.ok).toBe(true);
+    if (!imported.ok) return;
+    expect(imported.missingAssetIds).toEqual([]);
+    expect(imported.assets.has('a1')).toBe(true);
+    expect(imported.assets.get('a1')?.mimeType).toBe('image/png');
+    expect(imported.project.meta.title).toBe(project.meta.title);
+    expect(imported.project.meta.themeOverrides).toEqual(project.meta.themeOverrides);
+    expect(imported.project.sections.length).toBe(project.sections.length);
+  });
+
+  it('imports legacy PageCraft standalone HTML files exported without #pc-project-data', async () => {
+    const project = createTemplateProject('birthday-card');
+    project.meta.themeOverrides = { accentColor: '#db2777' };
+    project.sections[0].elements.push({
+      id: 'img-legacy',
+      kind: 'image',
+      assetId: 'a1',
+      alt: 'Legacy photo',
+      fit: 'contain',
+      borderRadius: 8,
+      frameStyle: 'shadow',
+      x: 100,
+      y: 120,
+      width: 200,
+      height: 150,
+      rotation: 5,
+      zIndex: 6,
+      opacity: 1,
+      parallaxSpeed: 0,
+      animation: { entrance: 'rise', durationMs: 600, delayMs: 50, hoverEffect: 'lift' },
+    });
+
+    const { buildStandaloneHtml } = await import('./exportZip');
+    const fullHtml = await buildStandaloneHtml(project, makeAssetMap());
+    // Strip embedded JSON and data-asset-id attributes to simulate an older export.
+    const legacyHtml = fullHtml
+      .replace(/<script type="application\/json" id="pc-project-data">[\s\S]*?<\/script>/i, '')
+      .replace(/\sdata-asset-id="[^"]*"/gi, '');
+
+    const imported = await importProjectFile(
+      new Blob([legacyHtml], { type: 'text/html' }),
+      'old-export.html'
+    );
+    expect(imported.ok).toBe(true);
+    if (!imported.ok) return;
+    expect(imported.missingAssetIds).toEqual([]);
+    expect(imported.assets.size).toBe(1);
+    expect(imported.project.meta.title).toBe(project.meta.title);
+    expect(imported.project.meta.themeId).toBe('neo-brutalist');
+    expect(imported.project.meta.playbackMode).toBe('deck');
+    expect(imported.project.meta.themeOverrides?.accentColor).toBe('#db2777');
+    expect(imported.project.introReveal.enabled).toBe(true);
+    expect(imported.project.sections.length).toBe(3);
+
+    const restoredImg = imported.project.sections[0].elements.find((e) => e.id === 'img-legacy');
+    expect(restoredImg?.kind).toBe('image');
+    if (restoredImg?.kind === 'image') {
+      expect(restoredImg.fit).toBe('contain');
+      expect(restoredImg.frameStyle).toBe('shadow');
+      expect(restoredImg.rotation).toBe(5);
+      expect(imported.assets.has(restoredImg.assetId)).toBe(true);
+    }
+
+    const modalBtn = imported.project.sections[2].elements.find((e) => e.kind === 'button');
+    expect(modalBtn?.kind).toBe('button');
+    if (modalBtn?.kind === 'button') {
+      expect(modalBtn.action.type).toBe('modal');
+      expect(modalBtn.action.modalTitle).toContain('Happy Birthday');
+      expect(modalBtn.action.modalBody).toContain('**dinner + dessert of your choice**');
+    }
+  });
+
+  it('rejects non-PageCraft HTML and ignores non-image data URLs', async () => {
+    const plain = new Blob(['<html><body><h1>Hello</h1></body></html>'], { type: 'text/html' });
+    const res = await importProjectFile(plain, 'random.html');
+    expect(res.ok).toBe(false);
+
+    const project = createTemplateProject('blank-canvas');
+    project.sections[0].elements.push({
+      id: 'bad-img',
+      kind: 'image',
+      assetId: 'evil',
+      alt: 'Evil',
+      fit: 'cover',
+      borderRadius: 0,
+      frameStyle: 'none',
+      x: 0,
+      y: 0,
+      width: 100,
+      height: 100,
+      rotation: 0,
+      zIndex: 1,
+      opacity: 1,
+      parallaxSpeed: 0,
+      animation: { entrance: 'none', durationMs: 500, delayMs: 0, hoverEffect: 'none' },
+    });
+    const fakeHtml = `<!DOCTYPE html><html><body>
+      <img data-asset-id="evil" src="data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==" />
+      <script type="application/json" id="pc-project-data">${JSON.stringify(project)}</script>
+    </body></html>`;
+    const res2 = await importProjectFile(new Blob([fakeHtml], { type: 'text/html' }), 'fake.html');
+    expect(res2.ok).toBe(true);
+    if (res2.ok) {
+      expect(res2.assets.has('evil')).toBe(false);
+      expect(res2.missingAssetIds).toEqual(['evil']);
+    }
   });
 });

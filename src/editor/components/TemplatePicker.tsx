@@ -29,7 +29,7 @@ export function TemplatePicker({
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" className="st-btn" onClick={onOpenImport}>
-              <FolderOpen size={14} /> Open ZIP / JSON
+              <FolderOpen size={14} /> Open HTML / ZIP / JSON
             </button>
             {canClose && (
               <button type="button" className="st-btn st-btn-icon" aria-label="Close templates" onClick={onClose}>

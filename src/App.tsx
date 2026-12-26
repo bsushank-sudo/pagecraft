@@ -480,7 +480,7 @@ export function App() {
       <input
         ref={importInputRef}
         type="file"
-        accept=".zip,.json"
+        accept=".zip,.json,.html,.htm"
         hidden
         onChange={(e) => {
           const file = e.target.files?.[0];

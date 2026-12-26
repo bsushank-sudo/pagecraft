@@ -162,6 +162,7 @@ export async function buildStandaloneHtml(
     assetUrlMap,
     inlineStyles: composeSharedCss(),
     inlineScript: generateRuntimeJs(),
+    embeddedProject: project,
   });
 }
 
