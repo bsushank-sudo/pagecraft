@@ -454,5 +454,175 @@ export function generateRuntimeJs(): string {
       }
     }
   }
+
+  // --- Auto-play / Auto-scroll controller (for in-app preview & clean video export) ---
+  var autoplayActive = false;
+  var autoplayTimers = [];
+  var autoplayRafId = 0;
+
+  function notifyParent(payload) {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(payload, '*');
+      }
+    } catch (_err) {
+      // ignore postMessage errors in restricted hosts
+    }
+  }
+
+  function stopAutoplay(emitStopped) {
+    autoplayActive = false;
+    while (autoplayTimers.length > 0) {
+      clearTimeout(autoplayTimers.pop());
+    }
+    if (autoplayRafId) {
+      cancelAnimationFrame(autoplayRafId);
+      autoplayRafId = 0;
+    }
+    if (emitStopped) {
+      notifyParent({ type: 'pc-autoplay-stopped' });
+    }
+  }
+
+  function scheduleAutoplay(fn, ms) {
+    var id = setTimeout(function () {
+      if (!autoplayActive) return;
+      fn();
+    }, ms);
+    autoplayTimers.push(id);
+  }
+
+  function smoothScrollCurve(t) {
+    var r = 0.08;
+    var v = 1 / (1 - r);
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    if (t < r) return 0.5 * v * ((t * t) / r);
+    if (t <= 1 - r) return 0.5 * v * r + v * (t - r);
+    var u = 1 - t;
+    return 1 - 0.5 * v * ((u * u) / r);
+  }
+
+  function runDeckAutoplay(slideHoldMs) {
+    if (sections.length === 0) {
+      stopAutoplay(false);
+      notifyParent({ type: 'pc-autoplay-done' });
+      return;
+    }
+    var idx = 0;
+    goToSlide(0);
+    notifyParent({ type: 'pc-slide-progress', current: 1, total: sections.length });
+
+    function stepNext() {
+      if (!autoplayActive) return;
+      if (idx >= sections.length - 1) {
+        stopAutoplay(false);
+        notifyParent({ type: 'pc-autoplay-done' });
+        return;
+      }
+      idx += 1;
+      goToSlide(idx);
+      notifyParent({ type: 'pc-slide-progress', current: idx + 1, total: sections.length });
+      scheduleAutoplay(stepNext, slideHoldMs);
+    }
+
+    scheduleAutoplay(stepNext, slideHoldMs);
+  }
+
+  function runScrollAutoplay(slideHoldMs) {
+    window.scrollTo(0, 0);
+    if (sections[0]) revealSection(sections[0]);
+    notifyParent({ type: 'pc-slide-progress', current: 1, total: sections.length });
+
+    var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    var totalDuration = Math.max(2400, Math.max(1, sections.length) * slideHoldMs);
+
+    if (maxScroll < 8) {
+      scheduleAutoplay(function () {
+        stopAutoplay(false);
+        notifyParent({ type: 'pc-autoplay-done' });
+      }, totalDuration);
+      return;
+    }
+
+    var lastReported = 1;
+    scheduleAutoplay(function () {
+      var startTime = performance.now();
+      function tick(now) {
+        if (!autoplayActive) return;
+        var t = Math.min(1, (now - startTime) / totalDuration);
+        var eased = smoothScrollCurve(t);
+        window.scrollTo(0, eased * maxScroll);
+
+        // Reveal sections & report progress as they glide past the viewport center
+        var mid = window.innerHeight * 0.5;
+        var closest = 0;
+        var bestDist = Infinity;
+        for (var s = 0; s < sections.length; s++) {
+          var rect = sections[s].getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
+            revealSection(sections[s]);
+          }
+          var dist = Math.abs(rect.top + rect.height / 2 - mid);
+          if (dist < bestDist) {
+            bestDist = dist;
+            closest = s;
+          }
+        }
+        if (closest + 1 !== lastReported) {
+          lastReported = closest + 1;
+          notifyParent({ type: 'pc-slide-progress', current: lastReported, total: sections.length });
+        }
+
+        if (t < 1) {
+          autoplayRafId = requestAnimationFrame(tick);
+        } else {
+          autoplayRafId = 0;
+          scheduleAutoplay(function () {
+            stopAutoplay(false);
+            notifyParent({ type: 'pc-autoplay-done' });
+          }, 1100);
+        }
+      }
+      autoplayRafId = requestAnimationFrame(tick);
+    }, 900);
+  }
+
+  function startAutoplay(rawHoldMs) {
+    stopAutoplay(false);
+    autoplayActive = true;
+    var slideHoldMs = Math.max(1200, Math.min(12000, Number(rawHoldMs) || 3200));
+
+    // If modal is open, close it cleanly first so the recording is unobstructed
+    if (modalBackdrop && !modalBackdrop.hidden) {
+      closeModal();
+    }
+
+    var begin = function () {
+      if (!autoplayActive) return;
+      if (mode === 'deck') runDeckAutoplay(slideHoldMs);
+      else runScrollAutoplay(slideHoldMs);
+    };
+
+    if (revealOverlay && !revealOverlay.classList.contains('is-open')) {
+      notifyParent({ type: 'pc-slide-progress', current: 0, total: sections.length });
+      scheduleAutoplay(function () {
+        if (typeof openReveal === 'function') openReveal();
+        scheduleAutoplay(begin, 850);
+      }, 1100);
+    } else {
+      begin();
+    }
+  }
+
+  window.addEventListener('message', function (e) {
+    var data = e && e.data;
+    if (!data || typeof data !== 'object') return;
+    if (data.type === 'pc-autoplay-start') {
+      startAutoplay(data.slideHoldMs);
+    } else if (data.type === 'pc-autoplay-stop') {
+      stopAutoplay(true);
+    }
+  });
 })();`;
 }

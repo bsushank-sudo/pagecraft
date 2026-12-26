@@ -101,6 +101,10 @@ function renderActionButton(
   return `<button type="button" class="${classes}">${safeLabel}</button>`;
 }
 
+function lazyAttr(url: string): string {
+  return url.startsWith('data:') ? '' : ' loading="lazy"';
+}
+
 function renderImageOrPlaceholder(
   assetId: string | undefined,
   alt: string,
@@ -110,7 +114,7 @@ function renderImageOrPlaceholder(
   const url = assetId ? assetUrlMap[assetId] : undefined;
   if (url) {
     const idAttr = assetId ? ` data-asset-id="${escapeHtml(assetId)}"` : '';
-    return `<img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}"${idAttr} loading="lazy" />`;
+    return `<img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}"${idAttr}${lazyAttr(url)} />`;
   }
   return `<div class="pc-media-placeholder">${escapeHtml(placeholderText)}</div>`;
 }
@@ -231,7 +235,7 @@ function renderStructuredLayout(
         .map((item, idx) => {
           const thumb =
             item.imageAssetId && assetUrlMap[item.imageAssetId]
-              ? `<img class="pc-card-thumb" src="${escapeHtml(assetUrlMap[item.imageAssetId])}" alt="${escapeHtml(item.title)}" data-asset-id="${escapeHtml(item.imageAssetId)}" loading="lazy" />`
+              ? `<img class="pc-card-thumb" src="${escapeHtml(assetUrlMap[item.imageAssetId])}" alt="${escapeHtml(item.title)}" data-asset-id="${escapeHtml(item.imageAssetId)}"${lazyAttr(assetUrlMap[item.imageAssetId])} />`
               : '';
           const tags = item.tags
             .filter(Boolean)
@@ -381,7 +385,7 @@ function renderElement(
       const safeFit = VALID_FITS.has(el.fit) ? el.fit : 'cover';
       const frameClass = safeFrame !== 'none' ? `pc-frame-${safeFrame}` : '';
       const content = url
-        ? `<img src="${escapeHtml(url)}" alt="${escapeHtml(el.alt)}" data-asset-id="${escapeHtml(el.assetId)}" style="object-fit:${safeFit};border-radius:${Math.max(0, Number(el.borderRadius) || 0)}px;" loading="lazy" />`
+        ? `<img src="${escapeHtml(url)}" alt="${escapeHtml(el.alt)}" data-asset-id="${escapeHtml(el.assetId)}" style="object-fit:${safeFit};border-radius:${Math.max(0, Number(el.borderRadius) || 0)}px;"${lazyAttr(url)} />`
         : `<div class="pc-media-placeholder">${escapeHtml(el.alt || 'Missing image')}</div>`;
       inner = `<div class="pc-el-inner pc-el-image ${frameClass}">${content}</div>`;
       break;

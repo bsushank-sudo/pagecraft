@@ -137,6 +137,25 @@ export function buildPreviewSrcDoc(project: Project, assets: AssetMap): string {
   });
 }
 
+export async function buildPreviewSrcDocAsync(
+  project: Project,
+  assets: AssetMap
+): Promise<string> {
+  const assetUrlMap: Record<string, string> = {};
+  const referencedIds = collectReferencedAssetIds(project);
+  for (const id of referencedIds) {
+    const record = assets.get(id);
+    if (record) {
+      assetUrlMap[id] = await blobToDataUrl(record.blob);
+    }
+  }
+  return renderProjectHtml(project, {
+    assetUrlMap,
+    inlineStyles: composeSharedCss(),
+    inlineScript: generateRuntimeJs(),
+  });
+}
+
 function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

@@ -199,6 +199,36 @@ describe('ZIP exporter & round-trip importer', () => {
     expect(est.estimatedBytes).toBeGreaterThan(1000);
   });
 
+  it('builds async preview srcDoc with inline data-URL images (not blocked blob URLs) and no lazy loading on data URIs', async () => {
+    const project = createTemplateProject('blank-canvas');
+    project.sections[0].elements.push({
+      id: 'img-preview',
+      kind: 'image',
+      assetId: 'a1',
+      alt: 'Preview photo',
+      fit: 'cover',
+      borderRadius: 6,
+      frameStyle: 'none',
+      x: 20,
+      y: 20,
+      width: 200,
+      height: 160,
+      rotation: 0,
+      zIndex: 1,
+      opacity: 1,
+      parallaxSpeed: 0,
+      animation: { entrance: 'none', durationMs: 500, delayMs: 0, hoverEffect: 'none' },
+    });
+
+    const { buildPreviewSrcDocAsync } = await import('./exportZip');
+    const srcDoc = await buildPreviewSrcDocAsync(project, makeAssetMap());
+    expect(srcDoc).toContain('data:image/png;base64,');
+    expect(srcDoc).not.toContain('blob:mock-1');
+    expect(srcDoc).not.toContain('loading="lazy"');
+    expect(srcDoc).toContain('pc-autoplay-start');
+    expect(srcDoc).toContain('pc-autoplay-done');
+  });
+
   it('builds a completely self-contained single-file HTML export with inline CSS, JS, and data-URL images', async () => {
     const project = createTemplateProject('blank-canvas');
     project.sections[0].elements.push({
